@@ -8,6 +8,8 @@ import androidx.annotation.Nullable;
  */
 final class YoutubeUrls {
 
+	static final String HOME = "https://m.youtube.com";
+
 	private YoutubeUrls() {
 	}
 
@@ -15,6 +17,11 @@ final class YoutubeUrls {
 	@Nullable
 	static String thumbnail(String id) {
 		return id.matches("[a-zA-Z0-9_-]{11}") ? "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" : null;
+	}
+
+	static boolean isHomeUrl(@Nullable String url) {
+		String p = path(url);
+		return (p != null) && (p.isEmpty() || p.equals("/"));
 	}
 
 	// A video position reported by the page
