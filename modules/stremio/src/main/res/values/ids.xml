@@ -1,4 +1,5 @@
 <resources>
+    <item name="stremio_smart_play" type="id" />
     <item name="stremio_menu_search" type="id" />
     <item name="stremio_menu_sign_in" type="id" />
     <item name="stremio_menu_sign_in_key" type="id" />

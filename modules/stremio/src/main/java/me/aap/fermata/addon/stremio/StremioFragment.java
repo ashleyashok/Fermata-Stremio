@@ -12,6 +12,7 @@ import me.aap.fermata.addon.AddonManager;
 import me.aap.fermata.media.lib.DefaultMediaLib;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
+import me.aap.fermata.ui.activity.VoiceCommand;
 import me.aap.fermata.ui.fragment.MediaLibFragment;
 import me.aap.fermata.ui.fragment.ToolBarMediator;
 import me.aap.fermata.ui.view.MediaItemMenuHandler;
@@ -117,14 +118,31 @@ public class StremioFragment extends MediaLibFragment {
 
 	private void searchCatalogs() {
 		UiUtils.queryText(requireContext(), R.string.stremio_search_catalogs, me.aap.fermata.R.drawable.search)
-				.onSuccess(q -> {
-					if ((q == null) || q.trim().isEmpty() || !isResumed() || isHidden()) return;
-					// A folder filter must not silently hide matches from other catalogs.
-					ToolBarView bar = getMainActivity().getToolBar();
-					if ((bar.getMediator() == TOOLBAR) && bar.getFilter().isShown())
-						TOOLBAR.setFilterVisibility(bar, false);
-					getAdapter().setParent(SearchItem.get(getRootItem(), q.trim()));
-				});
+				.onSuccess(this::searchCatalogs);
+	}
+
+	@Override
+	public void voiceCommand(VoiceCommand cmd) {
+		if (cmd.isFind()) searchCatalogs(cmd.getQuery());
+		else super.voiceCommand(cmd);
+	}
+
+	private void searchCatalogs(String q) {
+		if ((q == null) || q.trim().isEmpty() || !isResumed() || isHidden()) return;
+		ToolBarView bar = getMainActivity().getToolBar();
+		if ((bar.getMediator() == TOOLBAR) && bar.getFilter().isShown())
+			TOOLBAR.setFilterVisibility(bar, false);
+		StremioRootItem root = getRootItem();
+		// First launch may still be installing the default catalog.
+		if (!root.getAddons().isEmpty()) {
+			getAdapter().setParent(SearchItem.get(root, q.trim()));
+			return;
+		}
+		root.getChildren().main().onSuccess(items -> {
+			if (!isResumed() || isHidden()) return;
+			if (root.getAddons().isEmpty()) UiUtils.showAlert(requireContext(), R.string.no_catalog);
+			else getAdapter().setParent(SearchItem.get(root, q.trim()));
+		});
 	}
 
 	private boolean menuItemSelected(OverlayMenuItem item) {
@@ -164,9 +182,53 @@ public class StremioFragment extends MediaLibFragment {
 		return true;
 	}
 
+	private int playRequest;
+
+	private void smartPlay(StremioBrowsable video) {
+		int request = ++playRequest;
+		var parent = getAdapter().getParent();
+		var streams = video.getChildren().main();
+		getMainActivity().setContentLoading(streams);
+		streams.onCompletion((items, failure) -> {
+			if ((request != playRequest) || !isResumed() || isHidden() ||
+					(parent != getAdapter().getParent()) || isCancellation(failure)) return;
+			StreamItem best = null;
+			int score = Integer.MIN_VALUE;
+			if (items != null) {
+				for (Item i : items) {
+					if (!(i instanceof StreamItem s) || s.isTorrent()) continue;
+					int rank = StreamRank.score(s.stream.optString("name") + " " + StreamItem.title(s.stream));
+					if (rank > score) {
+						best = s;
+						score = rank;
+					}
+				}
+			}
+			if (best != null) getMainActivity().getBody().playItem(best);
+			else {
+				getAdapter().setParent(video);
+				UiUtils.showAlert(requireContext(), R.string.smart_play_manual);
+			}
+		});
+	}
+
+	@Override
+	public void switchingTo(@androidx.annotation.NonNull ActivityFragment next) {
+		playRequest++;
+		super.switchingTo(next);
+	}
+
 	@Override
 	public void contributeToContextMenu(OverlayMenu.Builder b, MediaItemMenuHandler h) {
 		Item i = h.getItem();
+		if ((i instanceof EpisodeItem) || (i instanceof VideoItem) ||
+				((i instanceof MetaItem m) && "movie".equals(m.type))) {
+			b.addItem(R.id.stremio_smart_play, me.aap.fermata.R.drawable.play, R.string.smart_play)
+					.setHandler(entry -> {
+						smartPlay((StremioBrowsable) i);
+						return true;
+					});
+		}
 		if (i instanceof AddonItem) {
 			b.addItem(R.id.stremio_menu_remove_addon, me.aap.fermata.R.drawable.delete,
 							me.aap.fermata.R.string.delete).setData(i)

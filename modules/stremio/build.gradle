@@ -23,6 +23,8 @@ dependencies {
     implementation libs.androidxMedia
     implementation libs.androidxAppcompat
     implementation libs.androidMaterial
+    implementation libs.androidxSwiperefreshlayout
+    implementation libs.androidxConstraintlayout
     implementation libs.libtorrent4j
     implementation libs.libtorrent4jArm64
     implementation libs.libtorrent4jArm

@@ -24,6 +24,8 @@
 
     <item name="menu" type="id" />
 
+    <item name="home_fragment" type="id" />
+    <item name="tv_garden" type="id" />
     <item name="folders_fragment" type="id" />
     <item name="favorites_fragment" type="id" />
     <item name="playlists_fragment" type="id" />

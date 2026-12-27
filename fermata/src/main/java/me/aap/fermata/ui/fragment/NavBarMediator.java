@@ -22,6 +22,7 @@ import androidx.annotation.Nullable;
 import androidx.core.text.HtmlCompat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -80,6 +81,10 @@ public class NavBarMediator extends PrefNavBarMediator
 
 		for (String name : names) {
 			switch (name) {
+				case "home":
+					items.add(create(ctx, R.id.home_fragment, R.drawable.super_home, R.string.super_home,
+							items.size() < max));
+					continue;
 				case "folders":
 					items.add(
 							create(ctx, R.id.folders_fragment, me.aap.utils.R.drawable.folder, R.string.folders,
@@ -320,6 +325,7 @@ public class NavBarMediator extends PrefNavBarMediator
 		AddonManager amgr = FermataApplication.get().getAddonManager();
 		Set<String> names = newLinkedHashSet(BuildConfig.ADDONS.length + 4);
 		String[] pref = getPreferenceStore(nb).getStringArrayPref(getPref(nb));
+		if ((pref == null) || !Arrays.asList(pref).contains("home")) names.add("home");
 		CollectionUtils.addAll(names, pref);
 		names.add("folders");
 		names.add("favorites");
@@ -333,6 +339,7 @@ public class NavBarMediator extends PrefNavBarMediator
 	}
 
 	private static String idToName(@IdRes int id) {
+		if (id == R.id.home_fragment) return "home";
 		if (id == R.id.folders_fragment) return "folders";
 		else if (id == R.id.favorites_fragment) return "favorites";
 		else if (id == R.id.playlists_fragment) return "playlists";

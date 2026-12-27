@@ -6,11 +6,25 @@ import static org.junit.Assert.fail;
 import org.junit.Test;
 
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class AddonDeadlineTest {
+	@Test
+	public void searchDrainsReadyResponsesEvenAtExpiry() throws Exception {
+		AtomicLong clock = new AtomicLong();
+		AddonDeadline deadline = new AddonDeadline(clock::get, 30);
+		var ready = new LinkedBlockingQueue<String>();
+		ready.add("second catalog");
+		ready.add("first catalog");
+		clock.set(30);
+		assertEquals("second catalog", deadline.next(ready));
+		assertEquals("first catalog", deadline.next(ready));
+		org.junit.Assert.assertNull(deadline.next(ready));
+	}
+
 	@Test
 	public void slowProvidersShareOneBudgetAndReadyResultsSurvive() throws Exception {
 		AtomicLong clock = new AtomicLong();

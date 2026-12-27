@@ -24,10 +24,25 @@
     <string name="module_name_stremio" translatable="false">Stremio</string>
 
     <string name="addons">Addons</string>
-    <string name="addon_name_tv">TV</string>
+    <string name="addon_name_tv">Live TV</string>
+    <string name="super_home">Home</string>
+    <string name="tv_garden">TV Garden</string>
+    <string name="home_brand" translatable="false">Super Fermata</string>
+    <string name="home_search">Search media</string>
+    <string name="home_continue">Continue watching</string>
+    <string name="home_downloads">Downloads</string>
+    <string name="home_library">Library</string>
+    <string name="home_sources">Explore</string>
+    <string name="home_recent">Last played</string>
+    <string name="home_open">Now playing</string>
+    <string name="home_results">Search for “%1$s”</string>
+    <string name="home_no_progress">No titles in progress. Sign in from the Stremio menu to sync your library.</string>
+    <string name="home_no_downloads">No downloads yet. Long press a Stremio stream to download it.</string>
+    <string name="home_empty">No matches in your library</string>
+    <string name="home_unavailable">This item is unavailable. Try refreshing the source.</string>
     <string name="addon_name_stremio" translatable="false">Stremio</string>
     <string name="addon_name_web_browser">Web browser</string>
-    <string name="addon_name_youtube" translatable="false">Youtube</string>
+    <string name="addon_name_youtube" translatable="false">YouTube</string>
     <string name="addon_name_felex" translatable="false">Felex</string>
     <string name="addon_name_cast" translatable="false">Google Cast</string>
     <string name="addon_name_chat" translatable="false">ChatGPT</string>

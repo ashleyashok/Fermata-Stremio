@@ -1,6 +1,8 @@
 if (gradle.ext.enableGoogleServices) apply plugin: 'com.google.gms.google-services'
 
 android {
+    testOptions.unitTests.includeAndroidResources = true
+
     defaultConfig {
         namespace = 'me.aap.fermata'
         applicationId project.getProperties().getOrDefault('APP_ID', 'me.aap.fermata')
@@ -92,6 +94,7 @@ android {
 }
 
 dependencies {
+    testImplementation libs.robolectric
     autoImplementation files('lib/auto/aauto.aar')
     autoCompileOnly files('lib/auto/xposed-api-82.jar')
     implementation project(':utils')

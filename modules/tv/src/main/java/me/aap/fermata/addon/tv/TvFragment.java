@@ -18,11 +18,11 @@ import me.aap.fermata.addon.tv.m3u.TvM3uFileSystem;
 import me.aap.fermata.addon.tv.m3u.TvM3uFileSystemProvider;
 import me.aap.fermata.addon.tv.m3u.TvM3uItem;
 import me.aap.fermata.media.lib.DefaultMediaLib;
-import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
+import me.aap.fermata.ui.fragment.HomeFragment;
 import me.aap.fermata.ui.fragment.MediaLibFragment;
 import me.aap.fermata.ui.view.MediaItemMenuHandler;
 import me.aap.utils.app.App;
@@ -91,7 +91,7 @@ public class TvFragment extends MediaLibFragment {
 
 	@Override
 	public void contributeToContextMenu(OverlayMenu.Builder b, MediaItemMenuHandler h) {
-		if (!(h.getItem() instanceof TvM3uItem)) return;
+		if (!(h.getItem() instanceof TvM3uItem source) || source.isBuiltIn()) return;
 		b.addItem(me.aap.fermata.R.id.edit, me.aap.fermata.R.drawable.edit,
 						me.aap.fermata.R.string.edit).setData(h.getItem())
 				.setHandler(this::contextMenuItemSelected);
@@ -112,11 +112,14 @@ public class TvFragment extends MediaLibFragment {
 							UiUtils.showAlert(getContext(), err.getLocalizedMessage());
 						}
 						getMainActivity().showFragment(getFragmentId());
-						if ((ok != null) && ok) i.refresh().thenRun(this::refresh);
+						if (Boolean.TRUE.equals(ok)) i.refresh().thenRun(this::refresh);
 					});
 		} else if (id == me.aap.fermata.R.id.delete) {
 			TvRootItem root = getRootItem();
-			root.removeItem(item.getData()).onSuccess(v -> getAdapter().setParent(root));
+			TvM3uItem source = item.getData();
+			if (source.isBuiltIn()) return true;
+			root.removeItem(source).then(v -> root.updateSorting()).main()
+					.onSuccess(v -> getAdapter().setParent(root));
 		}
 		return true;
 	}
@@ -124,6 +127,13 @@ public class TvFragment extends MediaLibFragment {
 	@Override
 	public void contributeToNavBarMenu(OverlayMenu.Builder builder) {
 		super.contributeToNavBarMenu(builder);
+		if (AddonManager.get().hasAddon(me.aap.fermata.R.id.web_browser_fragment)) {
+			builder.addItem(me.aap.fermata.R.id.tv_garden, me.aap.fermata.R.drawable.web,
+					me.aap.fermata.R.string.tv_garden).setHandler(item -> {
+				HomeFragment.openTvGarden(getMainActivity());
+				return true;
+			});
+		}
 		if (isRootItem()) return;
 		TvAdapter a = getAdapter();
 
@@ -181,7 +191,7 @@ public class TvFragment extends MediaLibFragment {
 		}
 
 		public boolean isLongPressDragEnabled() {
-			return isRootItem();
+			return isRootItem() && super.isLongPressDragEnabled();
 		}
 
 		@Override
@@ -194,7 +204,11 @@ public class TvFragment extends MediaLibFragment {
 		@Override
 		protected boolean onItemMove(int fromPosition, int toPosition) {
 			BrowsableItem i = getAdapter().getParent();
-			if (i instanceof MediaLib.Folders) ((MediaLib.Folders) i).moveItem(fromPosition, toPosition);
+			if (!(i instanceof TvRootItem root)) return false;
+			if ((fromPosition < 0) || (toPosition < 0)) return false;
+			if (((TvM3uItem) getList().get(fromPosition).getItem()).isBuiltIn() ||
+					((TvM3uItem) getList().get(toPosition).getItem()).isBuiltIn()) return false;
+			root.moveItem(fromPosition, toPosition);
 			return super.onItemMove(fromPosition, toPosition);
 		}
 

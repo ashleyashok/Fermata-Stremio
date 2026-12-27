@@ -52,16 +52,19 @@ public class M3uItem extends BrowsableItemBase {
 	private final FutureRef<Data> data = new FutureRef<Data>() {
 		@Override
 		protected FutureSupplier<Data> create() {
-			return App.get().execute(M3uItem.this::parse)
-					.ifFail(err -> {
-						Log.e(err, "Failed to load M3U: ", getResource().getName());
-						return new Data(getResource().getName(), "", emptyList(), emptyMap(), null);
-					});
+			return loadData();
 		}
 	};
 
 	protected M3uItem(String id, BrowsableItem parent, VirtualFile m3uFile) {
 		super(id, parent, m3uFile);
+	}
+
+	protected FutureSupplier<Data> loadData() {
+		return App.get().execute(this::parse).ifFail(err -> {
+			Log.e(err, "Failed to load M3U: ", getResource().getName());
+			return new Data(getResource().getName(), "", emptyList(), emptyMap(), null);
+		});
 	}
 
 	private Data parse() {

@@ -92,6 +92,11 @@ public abstract class BrowsableItemBase extends ItemBase implements BrowsableIte
 
 		if (c == null) c = listChildren();
 
+		// Forward usable snapshots while remote catalogs are still loading. Only the
+		// completed list enters the metadata and sort pipeline below.
+		c.onProgress((items, progress, total) -> {
+			if (items != null) load.setProgress(items, progress, total);
+		});
 		c.then(list -> {
 			if (list.isEmpty()) return completedEmptyList();
 

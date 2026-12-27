@@ -3,7 +3,6 @@ package me.aap.fermata.addon.tv;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,15 +18,11 @@ import me.aap.fermata.media.lib.ItemContainer;
 import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.utils.async.FutureSupplier;
-import me.aap.utils.collection.CollectionUtils;
 import me.aap.utils.function.IntSupplier;
 import me.aap.utils.function.Supplier;
-import me.aap.utils.log.Log;
 import me.aap.utils.pref.PreferenceStore;
 
-import static me.aap.utils.async.Async.forEach;
 import static me.aap.utils.async.Completed.completed;
-import static me.aap.utils.async.Completed.completedVoid;
 import static me.aap.utils.collection.CollectionUtils.contains;
 
 /**
@@ -38,6 +33,20 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 	private static final Pref<IntSupplier> SOURCE_COUNTER = Pref.i("SOURCE_COUNTER", 0).withInheritance(false);
 	private static final Pref<Supplier<int[]>> SOURCE_IDS = Pref.ia("SOURCE_IDS", () -> new int[0]).withInheritance(false);
 	private final DefaultMediaLib lib;
+
+	// User sources are numbered from 1. Zero is stable across restarts and is never saved
+	// to the user's source list, even after adding or moving a custom playlist.
+	private TvM3uItem freeTv() {
+		TvM3uFileSystem fs = TvM3uFileSystem.getInstance();
+		TvM3uFile file = new TvM3uFile(fs.toRid("0"));
+		if (!FreeTv.URL.equals(file.getUrl())) {
+			file.setName("Free IPTV · IPTV-org");
+			file.setVideo(true);
+			file.setMaxAge(TvM3uFile.M3U_FILE_AGE);
+			file.setUrl(FreeTv.URL);
+		}
+		return TvM3uItem.create(this, file, 0);
+	}
 
 	public TvRootItem(DefaultMediaLib lib) {
 		super(ID, null, null);
@@ -50,7 +59,7 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 
 		switch (scheme) {
 			case TvM3uItem.SCHEME:
-				return create(toSourceId(id));
+				return completed(source(toSourceId(id)));
 			case TvM3uGroupItem.SCHEME:
 				return TvM3uGroupItem.create(this, id);
 			case TvM3uTrackItem.SCHEME:
@@ -109,16 +118,17 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 	@Override
 	protected FutureSupplier<List<Item>> listChildren() {
 		int[] ids = getIntArrayPref(SOURCE_IDS);
-		List<Integer> idList = new ArrayList<>(ids.length);
-		for (int i : ids) idList.add(i);
-		List<Item> children = new ArrayList<>(ids.length);
-		return forEach(id -> {
-			FutureSupplier<TvM3uItem> f = create(id);
-			if (f != null) return f.onSuccess(i -> {
-				if (i != null) children.add(i);
-			});
-			return completedVoid();
-		}, idList).map(v -> children);
+		List<Item> children = new ArrayList<>(ids.length + 1);
+		boolean hasFreeTv = false;
+		for (int id : ids) {
+			if (id <= 0) continue;
+			TvM3uItem item = customSource(id);
+			if (item == null) continue;
+			hasFreeTv |= FreeTv.matches(item.getResource().getUrl());
+			children.add(item);
+		}
+		if (!hasFreeTv) children.add(0, freeTv());
+		return completed(children);
 	}
 
 	@Override
@@ -128,8 +138,8 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 
 	@Override
 	protected void saveChildren(List<TvM3uItem> children) {
-		applyIntArrayPref(SOURCE_IDS, CollectionUtils.map(children,
-				(i, t, a) -> a[i] = toSourceId(t.getId()), int[]::new));
+		applyIntArrayPref(SOURCE_IDS, FreeTv.customIds(children.stream()
+				.mapToInt(t -> toSourceId(t.getId())).toArray()));
 	}
 
 	@Override
@@ -140,6 +150,10 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 	}
 
 	public void addSource(TvM3uFile m3u) {
+		if (FreeTv.matches(m3u.getUrl())) {
+			TvM3uFileSystemProvider.removeSource(m3u);
+			return;
+		}
 		int counter = getIntPref(SOURCE_COUNTER) + 1;
 		Pref<Supplier<String>> id = Pref.s("M3UID#" + counter);
 
@@ -157,37 +171,20 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 		TvM3uFileSystemProvider.removeSource(i.getResource());
 	}
 
-	private FutureSupplier<TvM3uItem> create(int srcId) {
-		if (!contains(getIntArrayPref(SOURCE_IDS), srcId)) return null;
-		String m3uId = getStringPref(Pref.s("M3UID#" + srcId));
-		if (m3uId == null) return null;
-		return TvM3uItem.create(this, srcId, m3uId).onFailure(err -> {
-			Log.e(err, "Failed to load source: ", m3uId);
-			if (err instanceof MalformedURLException) removeSource(srcId);
-		}).ifNull(() -> {
-			Log.e("Failed to load source: ", m3uId);
-			removeSource(srcId);
-			return null;
-		});
+	@Nullable
+	private TvM3uItem source(int id) {
+		if (id == 0) return freeTv();
+		return contains(getIntArrayPref(SOURCE_IDS), id) ? customSource(id) : null;
 	}
 
-	private void removeSource(int srcId) {
-		int[] ids = getIntArrayPref(SOURCE_IDS);
-		if (ids.length == 0) return;
-
-		int[] newIds = new int[ids.length - 1];
-		boolean removed = false;
-
-		for (int i = 0, j = 0; i < ids.length; i++) {
-			if (ids[i] == srcId) removed = true;
-			else if (j < newIds.length) newIds[j++] = ids[i];
-			else return;
-		}
-
-		if (removed) {
-			Log.i("Removing source: ", srcId);
-			applyIntArrayPref(SOURCE_IDS, newIds);
-		}
+	// Listing sources uses local preferences. A network outage must never make a saved
+	// playlist disappear when the user subsequently adds or reorders another source.
+	@Nullable
+	private TvM3uItem customSource(int id) {
+		String key = getStringPref(Pref.s("M3UID#" + id));
+		if (key == null) return null;
+		TvM3uFile file = new TvM3uFile(TvM3uFileSystem.getInstance().toRid(key));
+		return (file.getUrl() == null) ? null : TvM3uItem.create(this, file, id);
 	}
 
 	private int toSourceId(String id) {

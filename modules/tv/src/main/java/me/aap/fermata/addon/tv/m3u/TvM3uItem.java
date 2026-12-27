@@ -7,9 +7,13 @@ import static me.aap.fermata.addon.tv.m3u.TvM3uFile.CATCHUP_TYPE_FLUSSONIC;
 import static me.aap.fermata.addon.tv.m3u.TvM3uFile.CATCHUP_TYPE_SHIFT;
 import static me.aap.fermata.util.Utils.dynCtx;
 import static me.aap.utils.async.Completed.completed;
+import static me.aap.utils.async.Completed.completedNull;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.net.Uri;
+
+import androidx.annotation.NonNull;
 
 import androidx.annotation.Nullable;
 
@@ -26,7 +30,6 @@ import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.utils.async.FutureRef;
 import me.aap.utils.async.FutureSupplier;
 import me.aap.utils.log.Log;
-import me.aap.utils.resource.Rid;
 import me.aap.utils.text.SharedTextBuilder;
 import me.aap.utils.vfs.VirtualResource;
 
@@ -50,7 +53,36 @@ public class TvM3uItem extends M3uItem implements TvItem {
 
 	protected TvM3uItem(String id, BrowsableItem parent, TvM3uFile m3uFile) {
 		super(id, parent, m3uFile);
-		xmlTv.get();
+		if (!isBuiltIn()) xmlTv.get();
+	}
+
+	// The source list is usable offline. Defer downloading and parsing the large public
+	// playlist until its children (or a bookmarked channel) are actually requested.
+	public boolean isBuiltIn() {
+		return getId().equals(SCHEME + ":0");
+	}
+
+	@Override
+	protected FutureSupplier<Data> loadData() {
+		return TvM3uFileSystem.getInstance().getResource(getResource().getRid())
+				.then(file -> super.loadData());
+	}
+
+	@NonNull
+	@Override
+	public String getName() {
+		return isBuiltIn() ? getResource().getName() : super.getName();
+	}
+
+	@NonNull
+	@Override
+	public FutureSupplier<Uri> getIconUri() {
+		return isBuiltIn() ? completedNull() : super.getIconUri();
+	}
+
+	@Override
+	protected FutureSupplier<String> buildSubtitle() {
+		return isBuiltIn() ? completed(getResource().getUrl()) : super.buildSubtitle();
 	}
 
 	public static TvM3uItem create(TvRootItem root, TvM3uFile m3u, int srcId) {
@@ -73,20 +105,6 @@ public class TvM3uItem extends M3uItem implements TvItem {
 				return new TvM3uItem(id, root, m3u);
 			}
 		}
-	}
-
-	public static FutureSupplier<TvM3uItem> create(TvRootItem root, int srcId, String m3uId) {
-		DefaultMediaLib lib = root.getLib();
-		String id = SharedTextBuilder.get().append(SCHEME).append(':').append(srcId).releaseString();
-
-		synchronized (lib.cacheLock()) {
-			MediaLib.Item i = lib.getFromCache(id);
-			if (i != null) return completed((TvM3uItem) i);
-		}
-
-		TvM3uFileSystem fs = TvM3uFileSystem.getInstance();
-		Rid rid = fs.toRid(m3uId);
-		return fs.getResource(rid).map(m3u -> (m3u != null) ? create(root, m3u, id) : null);
 	}
 
 	@Override
@@ -154,7 +172,7 @@ public class TvM3uItem extends M3uItem implements TvItem {
 	}
 
 	FutureSupplier<XmlTv> getXmlTv() {
-		return xmlTv.get().main();
+		return isBuiltIn() ? completedNull() : xmlTv.get().main();
 	}
 
 	@Override
@@ -182,7 +200,7 @@ public class TvM3uItem extends M3uItem implements TvItem {
 
 	@Override
 	protected void setTvgUrl(String url) {
-		if (url == null) return;
+		if (isBuiltIn() || (url == null)) return;
 		tvgUrl = url = url.trim();
 		TvM3uFile f = getResource();
 		if (f.getEpgUrl() == null) f.setEpgUrl(url);

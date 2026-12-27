@@ -14,6 +14,28 @@ It’s an independent fork of [Fermata](https://github.com/AndreyPavlenko/Fermat
 
 > Type and watch video only while parked. Android Auto controls keyboard availability and dashboard layout. Device and car compatibility varies.
 
+## Home and search
+
+Home opens by default. If you selected a startup add-on, that preference still takes priority.
+Tap **Home** to return to the dashboard. The last played card appears when there is a recent item.
+**Continue watching** opens your Stremio progress and **Downloads** opens saved Stremio media.
+
+![Home in the Dark theme, rendered with an example episode](docs/home-3.0.png)
+
+Tap **Search media** or the microphone, enter a title and choose YouTube, Stremio or Folders.
+Only the selected source receives the query. Search remembers the last query while Home remains open.
+
+## Live TV and TV Garden
+
+* **Live TV** includes [IPTV-org’s public playlist](https://iptv-org.github.io/iptv/index.m3u).
+  Open **Free IPTV · IPTV-org** to fetch it. The app caches the playlist for a day and can reuse the
+  last successful copy if a refresh fails. Streaming still needs connectivity. If you already added
+  this exact URL, your source takes its place. Your other playlists remain available.
+* **TV Garden** opens [tv.garden](https://tv.garden/) in Super Fermata’s Web Browser. The site now
+  redirects to [Famelack](https://famelack.com/). The shortcut is available from Home and the Live TV
+  menu when Web Browser is enabled. The website and individual channels are operated by third parties.
+  Availability varies by region, device and provider.
+
 ## What you can do
 
 | Source | Features |
@@ -53,7 +75,11 @@ The Stremio add-on lives in [`modules/stremio`](modules/stremio) and works in th
 * **Without an account.** Cinemeta is added on first launch, and *Add add-on by URL* accepts any
   `manifest.json` or `stremio://` link.
 * **Browse.** Tap the magnifying glass in the Stremio toolbar to search across catalogs from any folder.
-  The filter still narrows the current list. Open a series to choose a season and episode.
+  Matches appear as catalogs respond. The filter still narrows the current list. Open a series to
+  choose a season and episode.
+* **Smart Play.** Long press a movie, an episode or a Continue watching entry and select
+  *Smart Play · Prefer HD*. This picks a direct stream by its label, favoring 1080p then 720p.
+  If there is no direct link, choose a stream manually. Tap normally to see all available sources.
   Each title lists the streams offered by all add-ons that serve it.
 * **Playback.** HTTP streams play directly. Torrent streams play through a built-in BitTorrent engine
   ([libtorrent4j](https://github.com/aldenml/libtorrent4j)) that downloads the selected file in order,
