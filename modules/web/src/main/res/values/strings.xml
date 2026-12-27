@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="youtube_search">Search YouTube</string>
+    <string name="youtube_send">Search YouTube on car screen</string>
+    <string name="youtube_car_unavailable">Open YouTube in Fermata on the car screen and try again.</string>
     <string name="force_dark">Force dark mode, if supported</string>
     <string name="force_dark_sub">%1$s. Choose "\"Auto"\" to follow the device theme.</string>
     <string name="force_dark_auto">Auto</string>

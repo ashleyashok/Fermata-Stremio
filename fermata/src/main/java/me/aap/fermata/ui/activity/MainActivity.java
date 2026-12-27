@@ -199,7 +199,9 @@ public class MainActivity extends SplitCompatActivityBase
 			}, 1, MINUTES);
 		}
 
-		String reqUrl = "https://api.github.com/repos/AndreyPavlenko/Fermata/releases/latest";
+		String repo = "me.aap.fermata.auto.stremio".equals(BuildConfig.APPLICATION_ID) ?
+				"ashleyashok/Fermata-Stremio" : "AndreyPavlenko/Fermata";
+		String reqUrl = "https://api.github.com/repos/" + repo + "/releases/latest";
 		HttpConnection.connect(o -> o.url(reqUrl), (resp, err) -> {
 			if (err != null) {
 				Log.e(err, "Failed to check updates");

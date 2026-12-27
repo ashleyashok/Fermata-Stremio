@@ -206,6 +206,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	// Fermata is playing, including moving on from one item to the next
 	private boolean playing;
 	private Runnable carScreenLeft;
+	private String pendingYoutubeSearch;
 
 	public MediaSessionCallback(FermataMediaService service, MediaSessionCompat session,
 															MediaLib lib,
@@ -507,8 +508,17 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		return lib.getLastPlayedItem().then(this::prepareItem).then(i -> {
 			if (i == null) return completedVoid();
 			if (i.isVideo() || !i.isSeekable()) {
+				if (getCurrentItem() != null) return completedVoid();
 				setPlaybackState(createPlayingState(i, STATE_STOPPED, 0, 0, 1f));
-				return i.getMediaData().onSuccess(this::setMetadata).cast();
+				if (!i.isAutoResumable()) {
+					setMetadata(null);
+					return completedVoid();
+				}
+				return i.getMediaData().main().onSuccess(md -> {
+					if ((getCurrentItem() == null) && (getPlaybackState().getState() == STATE_STOPPED)) {
+						setMetadata(md);
+					}
+				}).cast();
 			}
 
 			engine = getEngineManager().createEngine(engine, i, this);
@@ -644,9 +654,25 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		});
 	}
 
+	// Maps can be in front. Hold one request in memory until YouTube is visible.
+	public boolean requestYoutubeSearch(String request) {
+		String query = YoutubeSearch.extract(request);
+		if (query == null) return false;
+		pendingYoutubeSearch = query;
+		getAssistant().onYoutubeSearch();
+		return true;
+	}
+
+	@Nullable
+	public String takeYoutubeSearch() {
+		String query = pendingYoutubeSearch;
+		pendingYoutubeSearch = null;
+		return query;
+	}
+
 	@Override
 	public void onPlayFromSearch(String query, Bundle extras) {
-		Log.i("Search query received: " + query);
+		if (requestYoutubeSearch(query)) return;
 		getMediaLib().getMetadataRetriever().queryId(query).onSuccess(id -> {
 			if (id != null) {
 				Log.i("Playing media from search: " + id);
@@ -732,11 +758,11 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	}
 
 	private FutureSupplier<?> onStop(MediaEngine eng, long pos) {
-		boolean external = false;
+		boolean clearCard = false;
 
 		if (eng != null) {
 			PlayableItem i = eng.getSource();
-			external = (i != null) && i.isExternal();
+			clearCard = (i != null) && (i.isExternal() || !i.isAutoResumable());
 			if ((pos != -1) && (i != null)) setLastPlayed(i, pos);
 
 			eng.stop();
@@ -746,8 +772,8 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		}
 
 		stopped();
-		// An external item (e.g. a web video) can't be resumed from here, don't keep showing it
-		if (external) setMetadata(null);
+		// The dashboard cannot resume a stopped web or Stremio video.
+		if (clearCard) setMetadata(null);
 		return completedVoid();
 	}
 
@@ -1155,13 +1181,17 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 			MediaMetadataCompat.Builder b = new MediaMetadataCompat.Builder();
 			b.putString(METADATA_KEY_DISPLAY_TITLE, i.getResource().getName());
 			md = b.build();
-			update.set(m -> engine.getPosition().main().onSuccess(position -> {
-				if (getCurrentItem() != i) return;
-				PlaybackStateCompat s =
-						createPlayingState(i, !isPlaying(), getQid.peek(0L), position, speed);
-				session.setMetadata(m);
-				setPlaybackState(s);
-			}));
+			update.set(m -> {
+				// Artwork may finish loading after the user has stopped or switched players.
+				if ((engine == null) || (getCurrentItem() != i)) return;
+				engine.getPosition().main().onSuccess(position -> {
+					if (getCurrentItem() != i) return;
+					PlaybackStateCompat s =
+							createPlayingState(i, !isPlaying(), getQid.peek(0L), position, speed);
+					session.setMetadata(m);
+					setPlaybackState(s);
+				});
+			});
 		}
 
 		PlaybackStateCompat s = createPlayingState(i, !playing, getQid.peek(0L), pos, speed);

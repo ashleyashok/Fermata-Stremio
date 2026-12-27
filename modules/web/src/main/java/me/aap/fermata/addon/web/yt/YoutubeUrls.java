@@ -11,6 +11,12 @@ final class YoutubeUrls {
 	private YoutubeUrls() {
 	}
 
+	// Never use a URL supplied by page script as a media service download target.
+	@Nullable
+	static String thumbnail(String id) {
+		return id.matches("[a-zA-Z0-9_-]{11}") ? "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" : null;
+	}
+
 	// A video position reported by the page
 	record Progress(int sec, String url) {
 	}

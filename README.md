@@ -25,6 +25,26 @@ Releases from this fork use the package ID `me.aap.fermata.auto.stremio`, so the
 Fermata Auto instead of replacing it. For the official app, see the
 [upstream releases](https://github.com/AndreyPavlenko/Fermata/releases/latest).
 
+## YouTube search and Google Maps
+
+* **Type on the car screen.** While parked, open YouTube in Fermata. If a video fills the screen,
+  press Back once. Tap **Search YouTube** in the top bar, type a query and press the keyboard’s
+  search key or the magnifying glass. The field uses Android Auto’s keyboard. The car can restrict
+  typing while moving, including for passengers.
+* **Speak a search.** Grant Fermata microphone permission on the phone before your trip. Tap the
+  microphone beside the search field and say just the search terms. The menu also has **Voice search**.
+  The car’s own assistant is separate. If it passes a request like “Play YouTube live jazz on Fermata”
+  to Fermata, the app searches YouTube for “live jazz”. If YouTube is closed, the most recent request
+  waits in memory until you open it. A search shows results without starting a video.
+* **Optional passenger input.** With Fermata’s YouTube screen open in the car, a passenger using the
+  connected phone can open YouTube in the same Fermata app and choose **Search YouTube on car screen**
+  from the menu. This option appears only while the car’s YouTube screen is active.
+* **Maps and media.** Start your selection while parked, open Google Maps, then tap the
+  [Android Auto dashboard](https://support.google.com/androidauto/answer/6348063?hl=en).
+  Android Auto chooses which media session to show. Fermata supplies the title, channel and thumbnail
+  when available. The dashboard media card shows playback controls. It can’t display live YouTube video.
+  If playback pauses when you switch away, check **Pause when leaving the screen** in the YouTube add-on settings.
+
 ## About Fermata
 Fermata Media Player is a free, open source audio, video and TV player with a simple and intuitive interface. It is focused on playing media files organized in folders and playlists.
 

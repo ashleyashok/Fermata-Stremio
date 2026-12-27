@@ -24,12 +24,16 @@ import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
+import me.aap.fermata.ui.activity.VoiceCommand;
 import me.aap.fermata.ui.view.VideoView;
 import me.aap.utils.function.LongSupplier;
 import me.aap.utils.log.Log;
 import me.aap.utils.pref.PreferenceStore;
 import me.aap.utils.pref.PreferenceStore.Pref;
 import me.aap.utils.pref.SharedPreferenceStore;
+import me.aap.utils.ui.UiUtils;
+import me.aap.utils.ui.menu.OverlayMenu;
+import me.aap.utils.ui.menu.OverlayMenuItem;
 import me.aap.utils.ui.view.ToolBarView;
 
 /**
@@ -42,6 +46,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 	private static final Set<String> DEFAULT_URLS = new HashSet<>(Arrays.asList(DEFAULT_URL, DEFAULT_URL + '/'));
 	private static final Pref<LongSupplier> RESUME_POS = Pref.l("YT_RESUME_POS", 0L);
 	private boolean playOnResume;
+	private boolean restorePending;
 
 	@Override
 	public int getFragmentId() {
@@ -84,7 +89,10 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 			}
 			YoutubeWebView.Video video = v;
 			webView.loadUrl(DEFAULT_URL);
-			if ((video != null) && !DEFAULT_URL.equals(video.url())) a.post(() -> webView.reopen(video));
+			restorePending = (video != null) && !DEFAULT_URL.equals(video.url());
+			if (restorePending) a.post(() -> {
+				if (restorePending && (getWebView() == webView)) webView.reopen(video);
+			});
 		});
 	}
 
@@ -146,6 +154,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 	@Override
 	public void onResume() {
 		super.onResume();
+		if (!isHidden()) getActivityDelegate().onYoutubeSearch();
 		if (!playOnResume) return;
 		playOnResume = false;
 		MainActivityDelegate.getActivityDelegate(getContext()).onSuccess(a -> {
@@ -156,9 +165,74 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 		});
 	}
 
+	@Override
+	public void onHiddenChanged(boolean hidden) {
+		super.onHiddenChanged(hidden);
+		if (!hidden && isResumed()) getActivityDelegate().onYoutubeSearch();
+	}
+
+	@Override
 	public void loadUrl(String url) {
 		FermataWebView v = getWebView();
-		if (v != null) v.loadUrl(url);
+		if (v == null) return;
+		restorePending = false;
+		playOnResume = false;
+		FermataChromeClient chrome = v.getWebChromeClient();
+		if (chrome != null && chrome.isFullScreen()) chrome.exitFullScreen();
+		v.loadUrl(url);
+	}
+
+	@Override
+	public void contributeToNavBarMenu(OverlayMenu.Builder b) {
+		b.addItem(R.id.youtube_search, me.aap.fermata.R.drawable.search, R.string.youtube_search)
+				.setHandler(this);
+		b.addItem(R.id.youtube_voice, me.aap.fermata.R.drawable.record_voice,
+				me.aap.fermata.R.string.voice_search).setHandler(this);
+		if (carYoutube() != null) {
+			b.addItem(R.id.youtube_send, me.aap.fermata.R.drawable.search, R.string.youtube_send)
+					.setHandler(this);
+		}
+		super.contributeToNavBarMenu(b);
+	}
+
+	// The projected activity has priority over the phone in the shared media session.
+	@Nullable
+	private YoutubeFragment carYoutube() {
+		var a = getActivityDelegate();
+		if (a.isCarActivity()) return null;
+		var assistant = a.getMediaSessionCallback().getAssistant();
+		if ((assistant instanceof MainActivityDelegate car) && car.isCarActivityNotMirror() &&
+				(car.getActiveFragment() instanceof YoutubeFragment f) && f.isResumed()) return f;
+		return null;
+	}
+
+	@Override
+	public boolean menuItemSelected(OverlayMenuItem item) {
+		int id = item.getItemId();
+		if (id == R.id.youtube_voice) {
+			startYoutubeVoiceSearch();
+		} else if ((id == R.id.youtube_search) || (id == R.id.youtube_send)) {
+			boolean send = id == R.id.youtube_send;
+			UiUtils.queryText(requireContext(), send ? R.string.youtube_send : R.string.youtube_search,
+					me.aap.fermata.R.drawable.search).onSuccess(query -> {
+				if (!isResumed() || isHidden()) return;
+				YoutubeFragment target = send ? carYoutube() : this;
+				if (target != null) target.search(query);
+				else UiUtils.showAlert(requireContext(), R.string.youtube_car_unavailable);
+			});
+		} else {
+			return super.menuItemSelected(item);
+		}
+		return true;
+	}
+
+	void startYoutubeVoiceSearch() {
+		getActivityDelegate().startSpeechRecognizer().onSuccess(words -> search(words.get(0)));
+	}
+
+	void search(String query) {
+		if (!isResumed() || isHidden() || (query == null) || query.trim().isEmpty()) return;
+		voiceCommand(new VoiceCommand(query.trim(), VoiceCommand.ACTION_FIND));
 	}
 
 	@Override
@@ -185,7 +259,8 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 
 	@Override
 	public ToolBarView.Mediator getToolBarMediator() {
-		return ToolBarView.Mediator.Invisible.instance;
+		return getActivityDelegate().isCarActivityNotMirror() ? YoutubeSearchBar.INSTANCE :
+				ToolBarView.Mediator.Invisible.instance;
 	}
 
 	@Override
@@ -213,6 +288,6 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 
 	@Override
 	protected String getSearchUrl() {
-		return "https://www.youtube.com/results?search_query=";
+		return DEFAULT_URL + "/results?search_query=";
 	}
 }

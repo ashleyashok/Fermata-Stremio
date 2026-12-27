@@ -327,7 +327,7 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 
 		@Override
 		protected String buildSubtitle(MediaMetadataCompat md, SharedTextBuilder tb) {
-			return null;
+			return md.getString(MediaMetadataCompat.METADATA_KEY_ARTIST);
 		}
 	}
 
@@ -340,10 +340,14 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 		@NonNull
 		@Override
 		protected FutureSupplier<MediaMetadataCompat> loadMeta() {
-			FutureSupplier<String> getTitle = web.getVideoTitle();
-			return web.getDuration().then(dur -> getTitle.map(title -> {
+			var info = web.getVideoInfo();
+			return web.getDuration().then(dur -> info.map(video -> {
 				MediaMetadataCompat.Builder b = new MediaMetadataCompat.Builder();
-				b.putString(MediaMetadataCompat.METADATA_KEY_TITLE, title);
+				b.putString(MediaMetadataCompat.METADATA_KEY_TITLE, video.title());
+				b.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, video.author());
+				if (video.artwork() != null) {
+					b.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, video.artwork());
+				}
 				b.putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
 				return b.build();
 			}));

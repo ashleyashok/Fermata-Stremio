@@ -37,6 +37,7 @@ import android.Manifest;
 import android.Manifest.permission;
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.app.SearchManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -50,6 +51,7 @@ import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.os.OperationCanceledException;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -283,6 +285,12 @@ public class MainActivityDelegate extends ActivityDelegate
 	}
 
 	private FutureSupplier<Boolean> handleIntent(Intent intent) {
+		if (MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(intent.getAction()) &&
+				getMediaSessionCallback().requestYoutubeSearch(intent.getStringExtra(SearchManager.QUERY))) {
+			if (getActiveFragment() == null) defaultIntent();
+			return completed(true);
+		}
+
 		if (INTENT_ACTION_FINISH.equals(intent.getAction())) {
 			finish();
 			return completed(true);
@@ -818,6 +826,16 @@ public class MainActivityDelegate extends ActivityDelegate
 		return findViewById(R.id.tool_menu);
 	}
 
+	@Override
+	public void onYoutubeSearch() {
+		var f = getActiveMainActivityFragment();
+		if ((f != null) && (f.getFragmentId() == R.id.youtube_fragment) && f.isResumed()) {
+			String query = getMediaSessionCallback().takeYoutubeSearch();
+			if (query != null) f.voiceCommand(new VoiceCommand(query, VoiceCommand.ACTION_FIND));
+		}
+	}
+
+	@Override
 	public void startVoiceAssistant() {
 		ActivityFragment f = getActiveFragment();
 		if (!(f instanceof MainActivityFragment) || !((MainActivityFragment) f).startVoiceAssistant())
@@ -845,16 +863,21 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	public FutureSupplier<List<String>> startSpeechRecognizer(String locale, boolean textInput) {
 		FutureSupplier<int[]> check =
-				isCarActivityNotMirror() ? completed(new int[]{PERMISSION_GRANTED}) :
+				isCarActivityNotMirror() ?
+						completed(new int[]{FermataApplication.get().checkSelfPermission(permission.RECORD_AUDIO)}) :
 						getAppActivity().checkPermissions(Manifest.permission.RECORD_AUDIO);
 		return check.then(r -> {
-			if (r[0] == PERMISSION_GRANTED) return completedVoid();
+			if ((r.length > 0) && (r[0] == PERMISSION_GRANTED)) return completedVoid();
 			else return failed(new IllegalStateException("Audio recording permission is not granted"));
 		}).onFailure(err -> {
 			Log.e(err, "Failed to request RECORD_AUDIO permission");
 			showAlert(getContext(), R.string.err_no_audio_record_perm);
 		}).then(v -> {
 			if (speechListener != null) speechListener.destroy();
+			if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
+				showAlert(getContext(), R.string.voice_search_failed);
+				return failed(new IllegalStateException("No speech recognition service"));
+			}
 			Promise<List<String>> p = new Promise<>();
 			String lang = (locale == null) ? getPrefs().getVoiceControlLang(this) : locale;
 			Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -1301,8 +1324,15 @@ public class MainActivityDelegate extends ActivityDelegate
 		@Override
 		public void onResults(Bundle b) {
 			List<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-			if ((r != null) && !r.isEmpty()) text.setText(r.get(0));
-			postDelayed(MainActivityDelegate.this::hideActiveMenu, 1000);
+			if (speechListener != this) return;
+			if ((r == null) || r.isEmpty() || (r.get(0) == null) || r.get(0).trim().isEmpty()) {
+				onError(SpeechRecognizer.ERROR_NO_MATCH);
+				return;
+			}
+			text.setText(r.get(0));
+			postDelayed(() -> {
+				if (speechListener == this) hideActiveMenu();
+			}, 1000);
 			promise.complete(r);
 		}
 
@@ -1314,13 +1344,17 @@ public class MainActivityDelegate extends ActivityDelegate
 
 		@Override
 		public void onError(int error) {
+			if (speechListener != this) return;
 			String msg = "Speech recognition failed with error code " + error;
 			Log.e(msg);
 			promise.completeExceptionally(new IOException(msg));
-			hideActiveMenu();
+			if (text.getParent() != null) hideActiveMenu();
+			if (speechListener == this) destroy();
 
 			if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
 				showAlert(getContext(), R.string.err_no_audio_record_perm);
+			} else {
+				showAlert(getContext(), R.string.voice_search_failed);
 			}
 		}
 

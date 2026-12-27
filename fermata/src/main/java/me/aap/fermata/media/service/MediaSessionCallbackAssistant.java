@@ -13,6 +13,8 @@ public interface MediaSessionCallbackAssistant {
 
 	default void startVoiceAssistant(){}
 
+	default void onYoutubeSearch() {}
+
 	@NonNull
 	default FutureSupplier<MediaLib.PlayableItem> getPrevPlayable(Item i) {
 		return i.getPrevPlayable();

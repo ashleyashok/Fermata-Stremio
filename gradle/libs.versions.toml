@@ -1,7 +1,7 @@
 [versions]
 # App
-appVersionCode = "268"
-appVersionName = "2.0.2"
+appVersionCode = "269"
+appVersionName = "2.0.3-stremio.1"
 
 # Build tooling
 agp = "9.4.1"

@@ -20,7 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.json.JSONException;
-import org.json.JSONTokener;
+import org.json.JSONObject;
 
 import java.util.List;
 
@@ -553,25 +553,31 @@ public class YoutubeWebView extends FermataWebView {
 				speed + ";");
 	}
 
-	FutureSupplier<String> getVideoTitle() {
-		Promise<String> p = new Promise<>();
-		// The page title is updated only some time after a video is opened, the player knows it already
+	record VideoInfo(String title, String author, String artwork) {}
+
+	FutureSupplier<VideoInfo> getVideoInfo() {
+		Promise<VideoInfo> result = new Promise<>();
+		// The player updates before the page title when YouTube changes tracks in place.
 		evaluateJavascript("""
 				(function() {
 				  var v = document.querySelector('video');
 				  var p = v && v.closest('#movie_player');
-				  var d = p && p.getVideoData && p.getVideoData();
-				  return (d && d.title) || document.title;
+				  var d = {};
+				  try { d = (p && p.getVideoData && p.getVideoData()) || {}; } catch (e) {}
+				  return {title: d.title || document.title, author: d.author || '', id: d.video_id || ''};
 				})()""", json -> {
-			// evaluateJavascript() returns its result as JSON, so a string comes quoted and escaped
 			try {
-				Object v = new JSONTokener(json).nextValue();
-				p.complete((v instanceof String) ? (String) v : null);
+				JSONObject data = new JSONObject(json == null ? "{}" : json);
+				String title = data.optString("title").trim();
+				String author = data.optString("author").trim();
+				result.complete(new VideoInfo(title.isEmpty() ? "YouTube" : title,
+						author.isEmpty() ? "YouTube" : "YouTube · " + author,
+						YoutubeUrls.thumbnail(data.optString("id"))));
 			} catch (JSONException ex) {
-				p.complete(json);
+				result.complete(new VideoInfo("YouTube", "YouTube", null));
 			}
 		});
-		return p;
+		return result;
 	}
 
 	void setScale(YoutubeAddon.VideoScale scale) {
