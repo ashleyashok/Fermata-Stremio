@@ -32,6 +32,15 @@
     <string name="home_continue">Continue watching</string>
     <string name="home_downloads">Downloads</string>
     <string name="home_library">Library</string>
+    <string name="home_mirror">Phone mirror</string>
+    <string name="home_mirror_car">While parked, open Super Fermata Mirror and approve screen sharing on your phone. If nothing opens, choose Super Fermata Mirror in the Android Auto launcher. Availability depends on the car host.</string>
+    <string name="home_mirror_phone">Choose a compatible wireless display in Android Cast settings. For Android Auto, open Super Fermata on the parked car display and select Phone mirror there.</string>
+    <string name="home_mirror_active">Your phone is already mirrored. Use the screen sharing control on your phone to stop sharing.</string>
+    <string name="home_mirror_changed">The display connection changed. Open Phone mirror again to choose the current display.</string>
+    <string name="home_mirror_unavailable">Open Super Fermata Mirror in the Android Auto launcher if your host offers it.</string>
+    <string name="home_cast_unavailable">Cast settings are unavailable. Check your phone’s Quick Settings for screen sharing.</string>
+    <string name="home_open_mirror">Open Mirror</string>
+    <string name="home_open_cast">Cast settings</string>
     <string name="home_sources">Explore</string>
     <string name="home_recent">Last played</string>
     <string name="home_open">Now playing</string>

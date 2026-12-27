@@ -10,12 +10,14 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import me.aap.fermata.FermataApplication;
 import me.aap.fermata.R;
 import me.aap.fermata.addon.AddonManager;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
 import me.aap.fermata.media.lib.SearchFolder;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
+import me.aap.fermata.ui.activity.FermataActivity;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.VoiceCommand;
 import me.aap.fermata.ui.view.HomeView;
@@ -46,17 +48,18 @@ public final class HomeFragment extends MainActivityFragment implements FermataS
 		AddonManager addons = AddonManager.get();
 		boolean stremio = addons.hasAddon(R.id.stremio_fragment);
 		if (addons.hasAddon(R.id.youtube_fragment))
-			home.addSource(R.drawable.youtube, R.string.addon_name_youtube, 0xFFFF6C76,
+			home.addSource(R.drawable.home_youtube, R.string.addon_name_youtube, 0xFFFF6C76,
 					v -> open(R.id.youtube_fragment));
 		if (stremio)
-			home.addSource(R.drawable.stremio, R.string.addon_name_stremio, 0xFFBE9AFF,
+			home.addSource(R.drawable.home_stremio, R.string.addon_name_stremio, 0xFFBE9AFF,
 					v -> open(R.id.stremio_fragment));
 		if (addons.hasAddon(R.id.tv_fragment))
-			home.addSource(R.drawable.tv, R.string.addon_name_tv, 0xFF4AE8C6,
+			home.addSource(R.drawable.home_live_tv, R.string.addon_name_tv, 0xFF4AE8C6,
 					v -> open(R.id.tv_fragment));
 		if (addons.hasAddon(R.id.web_browser_fragment))
-			home.addSource(R.drawable.web, R.string.tv_garden, 0xFFFFBD66,
+			home.addSource(R.drawable.home_garden, R.string.tv_garden, 0xFFFFBD66,
 					v -> openTvGarden(getActivityDelegate()));
+		home.addSource(R.drawable.home_mirror, R.string.home_mirror, 0xFF68B6FF, v -> mirrorPhone());
 		if (stremio) {
 			home.addLibrary(R.drawable.timer, R.string.home_continue, v -> stremioFolder("stremiow:"));
 			home.addLibrary(R.drawable.super_download, R.string.home_downloads, v -> stremioFolder("stremiodl:"));
@@ -64,6 +67,42 @@ public final class HomeFragment extends MainActivityFragment implements FermataS
 		home.addLibrary(R.drawable.favorite_filled, R.string.favorites, v -> open(R.id.favorites_fragment));
 		home.addLibrary(me.aap.utils.R.drawable.folder, R.string.folders, v -> open(R.id.folders_fragment));
 		return home;
+	}
+
+	private FermataActivity mirrorTarget() {
+		MainActivityDelegate a = getActivityDelegate();
+		if (a.getAppActivity().isCarActivity()) return a.getAppActivity();
+		var assistant = a.getMediaSessionCallback().getAssistant();
+		if ((assistant instanceof MainActivityDelegate car) && car.getAppActivity().isCarActivity() &&
+				(car.getActiveFragment() != null) && car.getActiveFragment().isResumed()) {
+			return car.getAppActivity();
+		}
+		return a.getAppActivity();
+	}
+
+	private void mirrorPhone() {
+		if (FermataApplication.get().isMirroringMode()) {
+			UiUtils.showAlert(requireContext(), R.string.home_mirror_active);
+			return;
+		}
+		FermataActivity target = mirrorTarget();
+		boolean car = target.isCarActivity();
+		getActivityDelegate().createDialogBuilder().setTitle(R.string.home_mirror)
+				.setMessage(car ? R.string.home_mirror_car : R.string.home_mirror_phone)
+				.setNegativeButton(android.R.string.cancel, null)
+				.setPositiveButton(car ? R.string.home_open_mirror : R.string.home_open_cast, (d, w) -> {
+					if (!active()) return;
+					if (target != mirrorTarget()) {
+						UiUtils.showAlert(requireContext(), R.string.home_mirror_changed);
+						return;
+					}
+					try {
+						target.openPhoneMirror();
+					} catch (RuntimeException unavailable) {
+						UiUtils.showAlert(requireContext(), car ? R.string.home_mirror_unavailable :
+								R.string.home_cast_unavailable);
+					}
+				}).show();
 	}
 
 	public static void openTvGarden(MainActivityDelegate a) {

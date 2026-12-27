@@ -14,7 +14,7 @@
     <string name="open_on_start">Apri all\'avvio</string>
     <string name="try_to_skip_ad">Prova a saltare gli annunci</string>
     <string name="resume_last_video">Riprendi l’ultimo video</string>
-    <string name="resume_last_video_sub">All’apertura di YouTube riprendi l’ultimo video incompleto, ad esempio dopo aver spento l’auto. In auto il video si apre in pausa.</string>
+    <string name="resume_last_video_sub">Apri l’ultimo video non terminato dal punto salvato. Tocca Riproduci per continuare.</string>
     <string name="resume_last_video_within">In auto, tempo massimo dall’uscita</string>
     <string name="no_limit">Nessun limite</string>
     <string name="auto_highest_video_quality">Seleziona automaticamente la qualità video più alta</string>

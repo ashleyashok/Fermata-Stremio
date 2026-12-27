@@ -44,6 +44,14 @@ final class YoutubeUrls {
 		return (id == null) ? "" : id;
 	}
 
+	// Apply the same opt-in to Android state, an old car screen and persisted progress.
+	static String startupUrl(@Nullable String url, long posMs, boolean resumeLast) {
+		if (url == null) return HOME;
+		if (!isVideoUrl(url)) return url;
+		if (!resumeLast || videoId(url).isEmpty()) return HOME;
+		return withStartTime(url, posMs);
+	}
+
 	// YouTube's start time parameter, replacing any there is, for a /watch page and a position of 1s or more
 	static String withStartTime(String url, long posMs) {
 		if ((posMs < 1000L) || !"/watch".equals(path(url))) return url;

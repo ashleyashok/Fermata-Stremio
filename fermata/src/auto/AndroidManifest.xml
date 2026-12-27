@@ -88,8 +88,8 @@
         <activity
             android:name="me.aap.fermata.auto.ProjectionActivity"
             android:excludeFromRecents="true"
-            android:exported="true"
-            android:launchMode="singleInstance" />
+            android:exported="false"
+            android:taskAffinity="${applicationId}.projection" />
 
         <activity
             android:name="me.aap.fermata.auto.LauncherActivity"

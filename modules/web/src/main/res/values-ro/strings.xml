@@ -14,7 +14,7 @@
     <string name="open_on_start">Deschide la pornire</string>
     <string name="try_to_skip_ad">Încearcă să omiți publicitatea</string>
     <string name="resume_last_video">Reia ultimul videoclip</string>
-    <string name="resume_last_video_sub">La deschiderea YouTube, continuă ultimul videoclip neterminat, de exemplu după oprirea mașinii. În mașină se deschide pe pauză.</string>
+    <string name="resume_last_video_sub">Deschide ultimul videoclip neterminat de la poziția salvată. Apasă pe Redare pentru a continua.</string>
     <string name="resume_last_video_within">În mașină, timpul maxim de la ieșire</string>
     <string name="no_limit">Fără limită</string>
     <string name="auto_highest_video_quality">Selectează automat calitatea video maximă</string>

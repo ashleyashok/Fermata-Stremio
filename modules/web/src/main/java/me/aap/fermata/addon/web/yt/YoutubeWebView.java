@@ -53,15 +53,9 @@ public class YoutubeWebView extends FermataWebView {
 	boolean videoFullScreen;
 	// Going back from a page without history loads the home: clear the page left from its history
 	private boolean homeAsFirstPage;
-	// The video this page is reopening, set as it was once it starts playing
-	@Nullable
-	private Video reopening;
 
-	// left: when it stopped playing, as SystemClock.elapsedRealtime(), or now if it's playing
-	record Video(String url, long position, boolean playing, long left) {
-		Video(String url, long position, boolean playing) {
-			this(url, position, playing, SystemClock.elapsedRealtime());
-		}
+	// left is measured with SystemClock.elapsedRealtime() for the car resume timeout.
+	record Video(String url, long position, long left) {
 	}
 
 	public YoutubeWebView(Context context) {
@@ -163,56 +157,14 @@ public class YoutubeWebView extends FermataWebView {
 		if (!playing && (state != PlaybackStateCompat.STATE_PAUSED)) return null;
 		long now = SystemClock.elapsedRealtime();
 		long pos = st.getPosition();
-		if (!playing) return new Video(url, pos, false, st.getLastPositionUpdateTime());
+		if (!playing) return new Video(url, pos, st.getLastPositionUpdateTime());
 		pos += (long) ((now - st.getLastPositionUpdateTime()) * st.getPlaybackSpeed());
-		return new Video(url, pos, true, now);
-	}
-
-	/**
-	 * Open a video at its position, playing or paused. It's set as it was when it starts playing rather
-	 * than after a delay, as the page may take a while to load, e.g. in a car that's just been started.
-	 */
-	void reopen(Video v) {
-		String url = v.url();
-		if (YoutubeUrls.isVideoUrl(url)) {
-			reopening = v;
-			url = YoutubeUrls.withStartTime(url, v.position());
-		}
-		loadUrl(url);
-	}
-
-	// Called when this page's video starts playing
-	boolean isReopeningPaused() {
-		return (reopening != null) && !reopening.playing();
-	}
-
-	void videoPlaying() {
-		Video v = reopening;
-		if (v == null) return;
-		reopening = null;
-		// Pausing from the page, its pause event then updates the session as any other pause does.
-		// Through YouTube's player when it's there, not only its video: the player's own controls (e.g.
-		// its play button in full screen) would otherwise still take the video for playing.
-		// YouTube may also start a video that the page opens by itself muted, in its muted autoplay mode:
-		// unmute it through the player too, or it would play muted, without taking the audio focus, as
-		// soon as it's resumed, and the player's first tap would only unmute it.
-		loadUrl("javascript:var v = document.querySelector('video');\n" +
-				"var p = document.querySelector('#movie_player') ||\n" +
-				"  document.querySelector('.html5-video-player');\n" +
-				(v.playing() ? "" : "try { if ((p != null) && p.pauseVideo) p.pauseVideo(); } catch (e) {}\n" +
-						"if ((v != null) && !v.paused) v.pause();\n") +
-				"try { if ((p != null) && p.unMute) p.unMute(); } catch (e) {}\n" +
-				"if (v != null) v.muted = false;");
+		return new Video(url, pos, now);
 	}
 
 	@Override
 	protected void urlChanged(String url) {
-		if (YoutubeUrls.isVideoUrl(url)) {
-			// Another video opened before the reopened one started
-			if ((reopening != null) &&
-					!YoutubeUrls.videoId(url).equals(YoutubeUrls.videoId(reopening.url()))) reopening = null;
-			return;
-		}
+		if (YoutubeUrls.isVideoUrl(url)) return;
 		// Leaving the video within the page (e.g. YouTube's own back button) leaves it like goBack(),
 		// even though YouTube keeps playing it as a muted preview
 		MediaSessionCallback cb = MainActivityDelegate.get(getContext()).getMediaSessionCallback();
@@ -249,10 +201,14 @@ public class YoutubeWebView extends FermataWebView {
 				// Muted autoplay previews in the feeds reuse the player, they are not user playback.
 				// The video pages are the same as in isVideoUrl(): keep the two in sync.
 				"function isPreview(v) {\n" +
-				"  return v.muted && !/^\\/(watch|shorts|live|embed)/.test(location.pathname);\n" +
+				"  if (!v.muted && v.volume !== 0) return false;\n" +
+				"  return (navigator.userActivation && !navigator.userActivation.hasBeenActive) ||\n" +
+				"    !/^\\/(watch|shorts|live|embed)/.test(location.pathname);\n" +
 				"}\n" +
 				"function videoEvent(v, e) {\n" +
 				"  if (isPreview(v)) {\n" +
+				// Some players can still start silently. Stop the preview without claiming the session.
+				"    if (!v.paused && navigator.userActivation && !navigator.userActivation.hasBeenActive) v.pause();\n" +
 				"    if (!v.fermataPlaying) return;\n" +
 				"    e = " + JS_VIDEO_PAUSED + ";\n" +
 				"  }\n" +
@@ -268,8 +224,7 @@ public class YoutubeWebView extends FermataWebView {
 				"    v.fermataStopped = false;\n" +
 				"    videoEvent(v, " + JS_VIDEO_PLAYING + ");\n" +
 				"  });\n" +
-				// Stopping resets the position: not one to resume from. A muted video on a video page is still
-				// playback (only a muted one elsewhere is a feed preview), so its progress is saved too.
+				// Stopping resets the position. Ignore that and any automatic muted previews.
 				"  v.addEventListener('pause', function(e) {\n" +
 				"    if (!isPreview(v) && !v.fermataStopped) " + JS_EVENT + "(" + JS_VIDEO_PROGRESS +
 				", Math.floor(v.currentTime) + '|' + fermataVideoUrl());\n" +

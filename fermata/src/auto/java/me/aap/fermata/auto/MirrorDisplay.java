@@ -289,8 +289,10 @@ public class MirrorDisplay {
 			return;
 		}
 
-		dimScreen(app);
-		disableAccelRotation(app);
+		if (Settings.System.canWrite(app)) {
+			dimScreen(app);
+			disableAccelRotation(app);
+		}
 
 		var pmg = (PowerManager) app.getSystemService(POWER_SERVICE);
 		if (pmg != null) {
@@ -300,7 +302,7 @@ public class MirrorDisplay {
 			if (wakeLock != null) wakeLock.acquire(24 * 3600000);
 		}
 
-		if ((overlay == null) && (SDK_INT >= VERSION_CODES.O)) {
+		if ((overlay == null) && (SDK_INT >= VERSION_CODES.O) && Settings.canDrawOverlays(app)) {
 			try {
 				var wm = (WindowManager) app.getSystemService(WINDOW_SERVICE);
 				var lp =
@@ -340,9 +342,11 @@ public class MirrorDisplay {
 			wakeLock.release();
 			wakeLock = null;
 		}
-		setMirroringMode(app, 0);
-		restoreBrightness(app);
-		restoreAccelRotation(app);
+		if (app.isMirroringMode()) {
+			setMirroringMode(app, 0);
+			restoreBrightness(app);
+			restoreAccelRotation(app);
+		}
 		ProjectionService.stop();
 
 		try {
@@ -381,37 +385,26 @@ public class MirrorDisplay {
 		if (sc == null) noSession();
 		if (p.isDone()) return;
 		ProjectionService.start().onCompletion((mp, err) -> {
-			if (session != p) return;
-			if (sc == null) noSession();
-			if (p.isDone()) return;
-			if (err != null) {
-				if (isCancellation(err)) {
-					drawMsg(R.string.screen_capture_rejected);
-					cleanUp();
-					return;
-				}
-				Log.e(err, "Failed to create media projection");
-				retryCreateSession(p);
-			} else if (mp == null) {
-				Log.e("Failed to create media projection");
-				retryCreateSession(p);
-			} else {
+			if ((session == p) && (sc == null)) noSession();
+			if ((session != p) || p.isDone()) {
+				if (mp != null) mp.stop();
+				return;
+			}
+			if ((err == null) && (mp != null)) {
 				try {
 					p.complete(new Session(mp, this));
+					return;
 				} catch (Exception ex) {
+					mp.stop();
 					Log.e(ex, "Failed to create media projection");
-					retryCreateSession(p);
 				}
+			} else if ((err != null) && !isCancellation(err)) {
+				Log.e(err, "Failed to request media projection");
 			}
+			// A failed or declined request must never loop back into another consent prompt.
+			drawMsg(R.string.screen_capture_rejected);
+			cleanUp();
 		});
-	}
-
-	private void retryCreateSession(Promise<Session> p) {
-		FermataApplication.get().getHandler().schedule(() -> {
-			if (p.isDone()) return;
-			Log.i("Retrying to create media projection");
-			createSession(p);
-		}, 3000);
 	}
 
 	private void drawMsg(@StringRes int msg) {

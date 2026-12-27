@@ -14,7 +14,7 @@
     <string name="video_quality">Video kalitesi</string>
     <string name="open_on_start">Başlangıçta aç</string>
     <string name="resume_last_video">Son videoyu sürdür</string>
-    <string name="resume_last_video_sub">YouTube açıldığında (ör. araç kapatıldıktan sonra) yarım kalan son videoya devam et. Araçta duraklatılmış olarak açılır</string>
+    <string name="resume_last_video_sub">Son yarım kalan videoyu kaydedilen konumda aç. Devam etmek için Oynat düğmesine dokun.</string>
     <string name="resume_last_video_within">Araçta yalnızca şu süre içinde bırakıldıysa</string>
     <string name="minutes_10">10 dakika</string>
     <string name="minutes_30">30 dakika</string>

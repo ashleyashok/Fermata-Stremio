@@ -8,7 +8,6 @@ import static android.view.MotionEvent.ACTION_POINTER_DOWN;
 import static android.view.MotionEvent.ACTION_POINTER_UP;
 import static android.view.MotionEvent.ACTION_UP;
 import static android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED;
-import static android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
 import static android.view.accessibility.AccessibilityEvent.WINDOWS_CHANGE_ADDED;
 import static android.view.accessibility.AccessibilityEvent.WINDOWS_CHANGE_REMOVED;
 import static android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION;
@@ -22,9 +21,7 @@ import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
 import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityEvent;
-import android.view.accessibility.AccessibilityNodeInfo;
 
-import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import java.util.ArrayList;
@@ -37,7 +34,6 @@ import java.util.Set;
 import me.aap.utils.log.Log;
 
 public class AccessibilityEventDispatcherService extends AccessibilityService {
-	private static String clickOnButton;
 	private static AccessibilityEventDispatcherService instance;
 	private final Set<Integer> windowIds =
 			(VERSION.SDK_INT < VERSION_CODES.TIRAMISU) ? Collections.emptySet() : new HashSet<>();
@@ -53,12 +49,6 @@ public class AccessibilityEventDispatcherService extends AccessibilityService {
 						ds.listWindows().size();
 		Log.d("Window count: ", cnt);
 		return cnt;
-	}
-
-	static void autoClickOnButton(@Nullable String text) {
-		if (clickOnButton != null) Log.i("Disabled auto click on button with text: ", clickOnButton);
-		if (text != null) Log.i("Enabled auto click on button with text: ", text);
-		clickOnButton = text;
 	}
 
 	static boolean dispatchBack() {
@@ -252,27 +242,8 @@ public class AccessibilityEventDispatcherService extends AccessibilityService {
 			var change = event.getWindowChanges();
 			if (change == WINDOWS_CHANGE_ADDED) windowIds.add(event.getWindowId());
 			else if (change == WINDOWS_CHANGE_REMOVED) windowIds.remove(event.getWindowId());
-			return;
 		}
-		if (type != TYPE_WINDOW_STATE_CHANGED) return;
-		if (clickOnButton == null) return;
-		Log.i("Event received: ", event);
-		var root = getRootInActiveWindow();
-		if (root == null) return;
-		Log.i("Finding button by text: ", clickOnButton);
-		var btn = root.findAccessibilityNodeInfosByText(clickOnButton);
-		if (btn.isEmpty()) {
-			Log.i("Button not found. Trying to find by id: android:id/button1.");
-			btn = root.findAccessibilityNodeInfosByViewId("android:id/button1");
-			if (btn.isEmpty()) {
-				Log.i("Button not found.");
-				return;
-			}
-		}
-		Log.i("Button '", btn.get(0).getText(), "' found. Performing click.");
-		btn.get(0).performAction(AccessibilityNodeInfo.ACTION_CLICK);
 	}
-
 
 	@Override
 	public void onInterrupt() {

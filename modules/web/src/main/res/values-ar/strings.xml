@@ -14,7 +14,7 @@
     <string name="open_on_start">بدأ اليوتيوب كإفتراضي عند فتح البرنامج</string>
     <string name="try_to_skip_ad">تخطي الاعلانات</string>
     <string name="resume_last_video">استئناف آخر فيديو</string>
-    <string name="resume_last_video_sub">استأنف آخر فيديو لم يكتمل عند فتح YouTube، مثلاً بعد إطفاء السيارة. يفتح الفيديو في السيارة متوقفًا مؤقتًا.</string>
+    <string name="resume_last_video_sub">افتح آخر فيديو لم يكتمل من الموضع المحفوظ. اضغط على زر التشغيل للمتابعة.</string>
     <string name="resume_last_video_within">في السيارة، أقصى مدة منذ المغادرة</string>
     <string name="no_limit">بلا حد</string>
     <string name="auto_highest_video_quality">اختيار أعلى جودة للفيديو تلقائيًا</string>

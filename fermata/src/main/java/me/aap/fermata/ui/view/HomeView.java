@@ -7,6 +7,7 @@ import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.text.Layout;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -48,7 +49,16 @@ public final class HomeView extends ScrollView {
 		addView(content, new LayoutParams(MATCH_PARENT, WRAP_CONTENT));
 		content.setPadding(dp(10), dp(6), dp(10), dp(68));
 		content.addView(header);
-		header.addView(icon(R.drawable.super_mark, 0), dp(48), dp(48));
+		ImageView mark = icon(R.drawable.super_mark, 0);
+		if (ColorUtils.calculateLuminance(surface) > 0.6) {
+			// Keep the white play mark visible on light backgrounds.
+			mark.setBackground(panel(0xFF101D31, 0));
+			LinearLayout.LayoutParams logo = new LinearLayout.LayoutParams(dp(42), dp(42));
+			logo.setMargins(dp(3), 0, dp(3), 0);
+			header.addView(mark, logo);
+		} else {
+			header.addView(mark, dp(48), dp(48));
+		}
 		header.addView(brand, new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1));
 		header.setPaddingRelative(0, 0, dp(4), dp(6));
 		searchButton.setPadding(dp(12), 0, dp(12), 0);
@@ -70,9 +80,17 @@ public final class HomeView extends ScrollView {
 		info.setPadding(dp(12), 0, dp(8), 0);
 		status.setTextColor(accent);
 		info.addView(status);
+		title.setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);
 		info.addView(title);
 		resume.addView(info, new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1));
-		resume.addView(icon(R.drawable.play, accent), dp(30), dp(30));
+		ImageView play = icon(R.drawable.play, 0);
+		play.setColorFilter(surface);
+		GradientDrawable circle = new GradientDrawable();
+		circle.setShape(GradientDrawable.OVAL);
+		circle.setColor(accent);
+		play.setBackground(circle);
+		play.setPadding(dp(7), dp(7), dp(5), dp(7));
+		resume.addView(play, dp(36), dp(36));
 		section(explore, sources);
 		section(label(R.string.home_library, 14), library);
 	}
@@ -80,13 +98,18 @@ public final class HomeView extends ScrollView {
 	public void addSource(int image, int text, int color, OnClickListener click) {
 		LinearLayout tile = row(false);
 		tile.setGravity(Gravity.CENTER);
-		tile.setPadding(dp(4), dp(12), dp(4), dp(12));
-		tile.addView(icon(image, color), dp(36), dp(36));
+		tile.addView(icon(image, 0), dp(52), dp(52));
 		TextView name = label(text, 16);
 		name.setGravity(Gravity.CENTER);
 		name.setMaxLines(2);
 		tile.addView(name, MATCH_PARENT, WRAP_CONTENT);
-		button(tile, text, color, click);
+		// Preserve the logo colors. Give each card a wash of its own accent.
+		GradientDrawable card = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{
+				ColorUtils.blendARGB(surface, color, 0.30f),
+				ColorUtils.blendARGB(surface, color, 0.08f)});
+		card.setCornerRadius(dp(16));
+		card.setStroke(dp(1), ColorUtils.blendARGB(surface, color, 0.38f));
+		button(tile, text, ColorUtils.blendARGB(surface, color, 0.22f), click, card);
 		sources.addView(tile);
 	}
 
@@ -108,7 +131,11 @@ public final class HomeView extends ScrollView {
 		status.setText(detail);
 		art.setImageResource(R.drawable.video);
 		art.setColorFilter(accent);
-		button(resume, 0, accent, click);
+		int highlight = ColorUtils.blendARGB(surface, accent, 0.22f);
+		GradientDrawable backdrop = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+				new int[]{highlight, ColorUtils.blendARGB(surface, accent, 0.06f)});
+		backdrop.setCornerRadius(dp(14));
+		button(resume, 0, highlight, click, backdrop);
 		resume.setContentDescription(detail + ", " + name);
 		resume.setVisibility(VISIBLE);
 		return art;
@@ -135,11 +162,13 @@ public final class HomeView extends ScrollView {
 			float scale = Math.max(1, getResources().getConfiguration().fontScale);
 			boolean wide = available >= dp((int) (510 * scale));
 			searchHint.setVisibility(wide ? VISIBLE : GONE);
+			title.setMaxLines(wide ? 1 : 2);
 			brand.setTextSize(wide ? 20 : 16);
 			brand.setVisibility(available >= dp((int) (228 + 112 * scale)) ? VISIBLE : GONE);
 			header.setGravity(Gravity.CENTER_VERTICAL | (brand.getVisibility() == GONE ? Gravity.CENTER_HORIZONTAL : Gravity.START));
 			int space = Math.max(0, available - dp(20));
 			int columns = space >= dp((int) (480 * scale)) ? 4 : space >= dp(218) ? 2 : 1;
+			if ((sources.getChildCount() == 5) && (space >= dp((int) (590 * scale)))) columns = 5;
 			arrange(sources, columns);
 			arrange(library, space >= dp((int) (620 * scale)) ? 4 :
 					space >= dp((int) (286 * scale)) ? 2 : 1);
@@ -158,6 +187,17 @@ public final class HomeView extends ScrollView {
 		grid.setColumnCount(GridLayout.UNDEFINED);
 		for (int i = 0; i < count; i++) {
 			int span = i == count - 1 ? columns - i % columns : 1;
+			if (grid == sources) {
+				// A lone final source fills a compact row on narrow screens.
+				LinearLayout tile = (LinearLayout) grid.getChildAt(i);
+				boolean compact = span > 1;
+				tile.setOrientation(compact ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+				int inset = dp(compact ? 6 : 12);
+				tile.setPadding(dp(4), inset, dp(4), dp(compact ? 6 : 14));
+				TextView name = (TextView) tile.getChildAt(1);
+				name.setPaddingRelative(compact ? dp(10) : 0, compact ? 0 : dp(5), 0, 0);
+				name.getLayoutParams().width = compact ? WRAP_CONTENT : MATCH_PARENT;
+			}
 			GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
 					GridLayout.spec(i / columns, GridLayout.FILL),
 					GridLayout.spec(i % columns, span, GridLayout.FILL, (float) span));
@@ -180,14 +220,22 @@ public final class HomeView extends ScrollView {
 
 	private void button(View v, int text, int tint, OnClickListener click) {
 		int fill = ColorUtils.blendARGB(surface, tint == 0 ? ink : tint, tint == 0 ? 0.04f : 0.14f);
-		StateListDrawable bg = new StateListDrawable();
-		bg.addState(new int[]{android.R.attr.state_pressed}, panel(ColorUtils.blendARGB(fill, ink, 0.22f), accent));
-		bg.addState(new int[]{android.R.attr.state_focused}, panel(fill, accent));
-		bg.addState(new int[0], panel(fill, 0));
-		v.setBackground(bg);
+		button(v, text, fill, click, panel(fill, 0));
+	}
+
+	private void button(View v, int text, int fill, OnClickListener click, GradientDrawable normal) {
+		v.setBackground(buttonBackground(normal, fill));
 		v.setFocusable(true);
 		if (text != 0) v.setContentDescription(getContext().getString(text));
 		v.setOnClickListener(click);
+	}
+
+	private StateListDrawable buttonBackground(GradientDrawable normal, int fill) {
+		StateListDrawable bg = new StateListDrawable();
+		bg.addState(new int[]{android.R.attr.state_pressed}, panel(ColorUtils.blendARGB(fill, ink, 0.22f), accent));
+		bg.addState(new int[]{android.R.attr.state_focused}, panel(fill, accent));
+		bg.addState(new int[0], normal);
+		return bg;
 	}
 
 	private GradientDrawable panel(int fill, int stroke) {

@@ -5,33 +5,33 @@
 
 **Super Fermata** brings YouTube, Stremio, live TV and your local library together on Android phones, Android TV and Android Auto. It’s an independent fork of [Fermata](https://github.com/AndreyPavlenko/Fermata) by Andrey Pavlenko and contributors.
 
-**[Download Super Fermata 3.0.0 for ARM64](https://github.com/ashleyashok/super-fermata/releases/download/3.0.0/super-fermata-3.0.0-arm64.apk)** · [Release notes](https://github.com/ashleyashok/super-fermata/releases/tag/3.0.0) · [SHA-256 checksum](https://github.com/ashleyashok/super-fermata/releases/download/3.0.0/super-fermata-3.0.0-arm64.apk.sha256)
+**[Download Super Fermata 3.0.1 for ARM64](https://github.com/ashleyashok/super-fermata/releases/download/3.0.1/super-fermata-3.0.1-arm64.apk)** · [Release notes](https://github.com/ashleyashok/super-fermata/releases/tag/3.0.1) · [SHA-256 checksum](https://github.com/ashleyashok/super-fermata/releases/download/3.0.1/super-fermata-3.0.1-arm64.apk.sha256)
 
-![Super Fermata 3.0 Home in the Dark theme with a sample episode, four media sources and library shortcuts](docs/home-3.0.png)
+![Super Fermata 3.0.1 Home with a sample episode, YouTube, Stremio, Live TV, TV Garden, Phone mirror and library shortcuts](docs/home-3.0.png)
 
-[Install or upgrade](#install-or-upgrade) · [Home and search](#home-and-search) · [Live TV and TV Garden](#live-tv-and-tv-garden) · [Stremio](#stremio-add-on) · [YouTube and Maps](#youtube-search-and-google-maps) · [Build from source](#build-from-source)
+[Install or upgrade](#install-or-upgrade) · [Home and search](#home-and-search) · [Phone mirror](#phone-mirror) · [Live TV and TV Garden](#live-tv-and-tv-garden) · [Stremio](#stremio-add-on) · [YouTube and Maps](#youtube-search-and-google-maps) · [Build from source](#build-from-source)
 
 ## Install or upgrade
 
 The published APK requires **Android 9 or newer** and **ARM64** (`arm64-v8a`). For Android Auto, install it on the connected phone.
 
 1. Download the file ending in `-arm64.apk` from the [latest release](https://github.com/ashleyashok/super-fermata/releases/latest).
-2. Open the APK and choose **Install** or **Update**. To keep your settings, sign-in and downloads, install over Super Fermata 2.0.5 or a compatible Fermata Stremio build. Uninstalling removes app data.
+2. Open the APK and choose **Install** or **Update**. To keep your settings, sign-in and downloads, install over Super Fermata 3.0.0, 2.0.5 or a compatible Fermata Stremio build. Uninstalling removes app data.
 3. Open **Super Fermata**. Grant microphone access if you want voice search. You can start with Live TV or TV Garden without signing in to Stremio.
 
 The package ID is `me.aap.fermata.auto.stremio`. It can coexist with upstream Fermata. If Android refuses an update, check that the installed app came from the same project and uses the same signing certificate.
 
 <details>
-<summary>Verify the 3.0.0 APK on a computer</summary>
+<summary>Verify the 3.0.1 APK on a computer</summary>
 
 Save the APK and its matching `.sha256` file in the same folder. Run one of these commands from that folder.
 
 ```bash
 # Linux
-sha256sum -c super-fermata-3.0.0-arm64.apk.sha256
+sha256sum -c super-fermata-3.0.1-arm64.apk.sha256
 
 # macOS
-shasum -a 256 -c super-fermata-3.0.0-arm64.apk.sha256
+shasum -a 256 -c super-fermata-3.0.1-arm64.apk.sha256
 ```
 
 The result should show `OK`. If verification fails, download both files again from the same release before installing.
@@ -52,11 +52,20 @@ Home opens by default. If you chose an add-on to open at startup, that preferenc
 | Play saved Stremio media or manage a download | **Downloads** |
 | Explore channels by category | **Live TV → Free IPTV · IPTV-org** |
 | Explore channels on a world map | **TV Garden** |
+| Share your phone screen with a supported display | **Phone mirror** |
 | Browse saved items or local files | **Favorites** or **Folders** |
 
 **Search by keyboard or voice.** Tap **Search media** or the magnifying glass to type, or tap the microphone to speak. After entering a title, choose **YouTube**, **Stremio** or **Folders**. Only the selected source receives the query. Home remembers your last query while it stays open.
 
 If a source is missing, check that its add-on is enabled in **Settings**. TV Garden uses the **Web browser** add-on.
+
+## Phone mirror
+
+**On Android Auto**, while parked, open **Home → Phone mirror → Open Mirror**. Unlock the phone, review what will be shared and approve the Android prompt. If the shortcut does nothing, look for **Super Fermata Mirror** in the Android Auto launcher. Some hosts do not offer Mirror. The shortcut cannot force a host to display it.
+
+**On the phone**, the same shortcut can request Mirror when Super Fermata is open on a connected car display. Otherwise, **Cast settings** opens Android’s wireless display picker where available.
+
+Use the phone’s screen-sharing control to stop. You can decline the prompt without starting a session. The app no longer tries to approve capture automatically or requests root access during screen-sharing setup. Touch control of other apps may be unavailable without separately enabled accessibility support.
 
 ## Live TV and TV Garden
 
@@ -112,6 +121,8 @@ Downloads wait for Wi-Fi by default. Change **Download over Wi-Fi only** in the 
 
 ## YouTube search and Google Maps
 
+**YouTube startup.** A fresh session opens the YouTube feed by default. To pick up where you left off, enable **Resume last video** in YouTube settings and tap **Play** on the restored page. Turn it off if an earlier version still brings back an unwanted video. You can keep your sign-in and app data.
+
 **On-screen keyboard.** While parked, open YouTube. If a video fills the screen, press **Back** once. Tap **Search YouTube** in the top bar, enter a query and press the keyboard’s search key or the magnifying glass. Android Auto may restrict typing for everyone using the car screen, including passengers.
 
 **Voice search.** Tap the microphone next to the search field and say the search terms. You can also choose **Voice search** from the menu. If the car’s assistant forwards “Play YouTube live jazz on Super Fermata”, the app searches for “live jazz”. When YouTube is closed, the app holds the latest request in memory until you open it. Search displays results without starting playback.
@@ -148,7 +159,7 @@ NO_GS=true ./gradlew -PABI=arm64-v8a -PAPP_ID_SFX=.stremio \
   :stremio:testAutoDebugUnitTest :tv:testAutoDebugUnitTest
 ```
 
-The [Home layout tests](fermata/src/test/java/me/aap/fermata/ui/view/HomeViewTest.java) cover screen resizing, larger text and disabled add-ons. They use Robolectric. Test playback separately on your target phone and head unit.
+The [Home layout tests](fermata/src/test/java/me/aap/fermata/ui/view/HomeViewTest.java) cover screen resizing, larger text and disabled add-ons. The [screen-sharing tests](fermata/src/testAuto/java/me/aap/fermata/auto/ProjectionActivityTest.java) check approval, denial and stale requests. Both use Robolectric. Test playback separately on your target phone and head unit.
 
 ### Docker build
 

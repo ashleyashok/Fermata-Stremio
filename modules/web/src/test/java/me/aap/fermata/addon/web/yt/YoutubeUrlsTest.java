@@ -19,6 +19,30 @@ public class YoutubeUrlsTest {
 	}
 
 	@Test
+	public void startupIgnoresStaleVideosWithResumeOff() {
+		assertEquals(YoutubeUrls.HOME, YoutubeUrls.startupUrl(null, 0, false));
+		for (String path : new String[]{"/watch?v=abcd-012_XY&autoplay=1", "/shorts/abcd-012_XY",
+				"/live/abcd-012_XY", "/embed/abcd-012_XY"}) {
+			assertEquals(YoutubeUrls.HOME, YoutubeUrls.startupUrl(YoutubeUrls.HOME + path, 23000, false));
+		}
+	}
+
+	@Test
+	public void resumeUsesTheSavedPositionAndRequiresAVideo() {
+		String video = YoutubeUrls.HOME + "/watch?v=abcd-012_XY";
+		assertEquals(video + "&t=23s", YoutubeUrls.startupUrl(video + "&t=9s", 23000, true));
+		assertEquals(YoutubeUrls.HOME, YoutubeUrls.startupUrl(null, 23000, true));
+		assertEquals(YoutubeUrls.HOME, YoutubeUrls.startupUrl(YoutubeUrls.HOME + "/watch", 0, true));
+	}
+
+	@Test
+	public void restoringSearchDoesNotDependOnVideoResume() {
+		String results = YoutubeUrls.HOME + "/results?search_query=jazz";
+		assertEquals(results, YoutubeUrls.startupUrl(results, 23000, false));
+		assertEquals(results, YoutubeUrls.startupUrl(results, 23000, true));
+	}
+
+	@Test
 	public void buildsArtworkFromVideoIdsOnly() {
 		assertEquals("https://i.ytimg.com/vi/abcd-012_XY/mqdefault.jpg",
 				YoutubeUrls.thumbnail("abcd-012_XY"));

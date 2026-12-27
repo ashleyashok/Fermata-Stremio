@@ -47,7 +47,7 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 	private static final Pref<BooleanSupplier> YT_AUTO_HIGHEST_QUALITY =
 			Pref.b("YT_AUTO_HIGHEST_QUALITY", false);
 	private static final Pref<BooleanSupplier> YT_SKIP_ADD = AUTO ? Pref.b("YT_SKIP_ADD", true) : null;
-	private static final Pref<BooleanSupplier> YT_RESUME_LAST = Pref.b("YT_RESUME_LAST", true);
+	private static final Pref<BooleanSupplier> YT_RESUME_LAST = Pref.b("YT_RESUME_LAST", false);
 	private static final Pref<Supplier<String>> YT_LAST_VIDEO_URL = Pref.s("YT_LAST_VIDEO_URL", (String) null);
 	private static final Pref<IntSupplier> YT_LAST_VIDEO_POS = Pref.i("YT_LAST_VIDEO_POS", 0);
 	// When it was last saved, i.e. last seen playing or paused, as System.currentTimeMillis()
@@ -230,6 +230,10 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 		return prefs.contains(YT_AUTO_HIGHEST_QUALITY);
 	}
 
+	boolean resumeLastVideo() {
+		return getPreferenceStore().getBooleanPref(YT_RESUME_LAST);
+	}
+
 	/**
 	 * The last watched video at its saved position, or null if resuming is disabled or there is nothing to
 	 * resume. In the car, also if it was left longer ago than the set limit: it may well have been
@@ -239,13 +243,13 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 	@Nullable
 	YoutubeWebView.Video getLastVideo(boolean car) {
 		PreferenceStore ps = getPreferenceStore();
-		if (!ps.getBooleanPref(YT_RESUME_LAST)) return null;
+		if (!resumeLastVideo()) return null;
 		String url = ps.getStringPref(YT_LAST_VIDEO_URL);
 		if (!YoutubeUrls.isVideoUrl(url)) return null;
 		long time = ps.getLongPref(YT_LAST_VIDEO_TIME);
 		long left = SystemClock.elapsedRealtime() - Math.max(0L, System.currentTimeMillis() - time);
 		if (car && !isRecentInCar(left)) return null;
-		return new YoutubeWebView.Video(url, ps.getIntPref(YT_LAST_VIDEO_POS) * 1000L, true, left);
+		return new YoutubeWebView.Video(url, ps.getIntPref(YT_LAST_VIDEO_POS) * 1000L, left);
 	}
 
 	// Whether a video left at this time, as SystemClock.elapsedRealtime(), may be resumed in the car
@@ -257,7 +261,7 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 	}
 
 	void saveLastVideo(@Nullable String url, int posSec) {
-		if (!getPreferenceStore().getBooleanPref(YT_RESUME_LAST) || !YoutubeUrls.isVideoUrl(url)) return;
+		if (!resumeLastVideo() || (posSec <= 0) || !YoutubeUrls.isVideoUrl(url)) return;
 		try (PreferenceStore.Edit e = getPreferenceStore().editPreferenceStore()) {
 			e.setStringPref(YT_LAST_VIDEO_URL, url);
 			e.setIntPref(YT_LAST_VIDEO_POS, posSec);

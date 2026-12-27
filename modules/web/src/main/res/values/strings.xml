@@ -18,7 +18,7 @@
     <string name="video_quality">Video quality</string>
     <string name="open_on_start">Open on start</string>
     <string name="resume_last_video">Resume last video</string>
-    <string name="resume_last_video_sub">Continue the last unfinished video when YouTube opens, e.g. after the car is switched off. In the car it opens paused</string>
+    <string name="resume_last_video_sub">Open the last unfinished video at the saved position. Tap Play to continue.</string>
     <string name="resume_last_video_within">In the car, only if left within</string>
     <string name="minutes_10">10 minutes</string>
     <string name="minutes_30">30 minutes</string>

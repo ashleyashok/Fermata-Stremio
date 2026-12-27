@@ -14,7 +14,7 @@
     <string name="open_on_start">Открывать при старте</string>
     <string name="try_to_skip_ad">Пытаться пропускать рекламу</string>
     <string name="resume_last_video">Продолжить последнее видео</string>
-    <string name="resume_last_video_sub">При открытии YouTube продолжать последнее недосмотренное видео, например после выключения автомобиля. В машине оно откроется на паузе.</string>
+    <string name="resume_last_video_sub">Открывать последнее недосмотренное видео с сохранённой позиции. Нажмите кнопку воспроизведения, чтобы продолжить.</string>
     <string name="resume_last_video_within">В машине — только если с выхода прошло не более</string>
     <string name="no_limit">Без ограничений</string>
     <string name="auto_highest_video_quality">Автоматически выбирать наивысшее качество видео</string>

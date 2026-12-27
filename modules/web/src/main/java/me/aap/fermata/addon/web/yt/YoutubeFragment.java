@@ -27,7 +27,6 @@ import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.VoiceCommand;
 import me.aap.fermata.ui.view.VideoView;
 import me.aap.utils.function.LongSupplier;
-import me.aap.utils.log.Log;
 import me.aap.utils.pref.PreferenceStore;
 import me.aap.utils.pref.PreferenceStore.Pref;
 import me.aap.utils.pref.SharedPreferenceStore;
@@ -64,8 +63,6 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 		YoutubeAddon addon = AddonManager.get().getAddon(YoutubeAddon.class);
 		if (addon == null) return;
 
-		String url = (state != null) ? state.getString("url", DEFAULT_URL) : DEFAULT_URL;
-		boolean pause = (state != null) && state.getBoolean("pause", false);
 		PreferenceStore ps = addon.getPreferenceStore();
 		long pos = ps.getLongPref(RESUME_POS);
 		ps.removePref(RESUME_POS);
@@ -75,26 +72,28 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 			YoutubeWebClient webClient = new YoutubeWebClient();
 			YoutubeChromeClient chromeClient = new YoutubeChromeClient(webView, videoView);
 			webView.init(addon, webClient, chromeClient);
+			// Set this before any queued search or page load. Waiting for a playing event to
+			// pause a restored video can leak audio and interrupt another media session.
+			webView.getSettings().setMediaPlaybackRequiresUserGesture(true);
 			registerListeners(a);
-			YoutubeWebView.Video v = (state != null) ? new YoutubeWebView.Video(url, pos, !pause) :
-					a.isCarActivity() ? YoutubeWebView.takeOverVideo(a.getMediaSessionCallback(), webView) : null;
-			if ((v == null) && (state == null)) {
-				// Fresh start, e.g. the process was killed after Android Auto disconnected
-				v = addon.getLastVideo(a.isCarActivity());
-				if (v != null) {
-					Log.i("Resuming the last video: ", v.url());
-					// A car screen opening shouldn't start playing by itself: it's ready to resume
-					if (a.isCarActivity()) v = new YoutubeWebView.Video(v.url(), v.position(), false, v.left());
-				}
-			}
-			YoutubeWebView.Video video = v;
+			// Stop an old car session even when a queued search supersedes the restore.
+			YoutubeWebView.Video previous = (state == null) && a.isCarActivity() ?
+					YoutubeWebView.takeOverVideo(a.getMediaSessionCallback(), webView) : null;
 			// Give a queued search priority. Back can already return to Home without a history entry.
 			restorePending = true;
 			a.post(() -> {
 				if (!restorePending || (getWebView() != webView)) return;
 				restorePending = false;
-				if (video == null) webView.loadUrl(DEFAULT_URL);
-				else webView.reopen(video);
+				String url = (state == null) ? null : state.getString("url");
+				long position = pos;
+				if (state == null) {
+					YoutubeWebView.Video video = (previous != null) ? previous : addon.getLastVideo(a.isCarActivity());
+					if (video != null) {
+						url = video.url();
+						position = video.position();
+					}
+				}
+				webView.loadUrl(YoutubeUrls.startupUrl(url, position, addon.resumeLastVideo()));
 			});
 		});
 	}
@@ -113,8 +112,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 		MediaSessionCallback cb = a.getMediaSessionCallback();
 		MediaEngine eng = cb.getEngine();
 
-		if (eng instanceof YoutubeMediaEngine) {
-			state.putBoolean("pause", !cb.isPlaying());
+		if ((eng instanceof YoutubeMediaEngine yt) && (yt.getWebView() == getWebView())) {
 			eng.getPosition().onSuccess(pos -> ps.applyLongPref(RESUME_POS, pos));
 		} else {
 			ps.removePref(RESUME_POS);
@@ -124,6 +122,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 	@Override
 	public void onDestroyView() {
 		restorePending = false;
+		playOnResume = false;
 		unregisterListeners(MainActivityDelegate.get(requireContext()));
 		super.onDestroyView();
 	}

@@ -16,7 +16,7 @@
     <string name="open_on_start">Beim Start öffnen</string>
     <string name="try_to_skip_ad">Versuchen, Werbung zu überspringen</string>
     <string name="resume_last_video">Letztes Video fortsetzen</string>
-    <string name="resume_last_video_sub">Beim Öffnen von YouTube das letzte angefangene Video fortsetzen, etwa nach dem Ausschalten des Autos. Im Auto öffnet es sich pausiert.</string>
+    <string name="resume_last_video_sub">Das letzte nicht zu Ende angesehene Video an der gespeicherten Stelle öffnen. Zum Fortsetzen auf „Wiedergabe“ tippen.</string>
     <string name="resume_last_video_within">Im Auto nur innerhalb dieser Zeit nach dem Verlassen</string>
     <string name="no_limit">Unbegrenzt</string>
     <string name="auto_highest_video_quality">Höchste Videoqualität automatisch wählen</string>

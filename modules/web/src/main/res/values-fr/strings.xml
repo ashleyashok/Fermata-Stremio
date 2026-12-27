@@ -14,7 +14,7 @@
     <string name="try_to_skip_ad">Essayer de passer la publicité</string>
     <string name="user_agent_desktop">Agent utilisateur – version pour ordinateur</string>
     <string name="resume_last_video">Reprendre la dernière vidéo</string>
-    <string name="resume_last_video_sub">Reprendre la dernière vidéo inachevée à l’ouverture de YouTube, par exemple après l’arrêt du véhicule. En voiture, elle s’ouvre en pause.</string>
+    <string name="resume_last_video_sub">Ouvrir la dernière vidéo inachevée à la position enregistrée. Appuyez sur Lecture pour continuer.</string>
     <string name="resume_last_video_within">En voiture, délai maximal depuis la fermeture</string>
     <string name="no_limit">Sans limite</string>
     <string name="auto_highest_video_quality">Choisir automatiquement la meilleure qualité vidéo</string>

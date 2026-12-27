@@ -9,6 +9,7 @@ import android.content.res.Configuration;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import org.junit.Test;
@@ -44,25 +45,45 @@ public class HomeViewTest {
 	public void scalesAndReflowsAllControlsOnResize() {
 		for (float scale : new float[]{1, 1.4f}) {
 			HomeView h = home(scale, R.style.AppTheme_Dark);
-			h.addSource(R.drawable.youtube, R.string.addon_name_youtube, 0xFFFF6C76, tap);
-			h.addSource(R.drawable.stremio, R.string.addon_name_stremio, 0xFFBE9AFF, tap);
-			h.addSource(R.drawable.tv, R.string.addon_name_tv, 0xFF4AE8C6, tap);
-			h.addSource(R.drawable.web, R.string.tv_garden, 0xFFFFBD66, tap);
+			h.addSource(R.drawable.home_youtube, R.string.addon_name_youtube, 0xFFFF6C76, tap);
+			h.addSource(R.drawable.home_stremio, R.string.addon_name_stremio, 0xFFBE9AFF, tap);
+			h.addSource(R.drawable.home_live_tv, R.string.addon_name_tv, 0xFF4AE8C6, tap);
+			h.addSource(R.drawable.home_garden, R.string.tv_garden, 0xFFFFBD66, tap);
+			h.addSource(R.drawable.home_mirror, R.string.home_mirror, 0xFF68B6FF, tap);
 			h.addLibrary(R.drawable.timer, R.string.home_continue, tap);
 			h.addLibrary(R.drawable.super_download, R.string.home_downloads, tap);
 			h.showRecent("A long film title with a long episode description", "Last played", tap);
-			for (int width : new int[]{800, 360, 260, 570, 1024}) check(h, width, 12);
+			for (int width : new int[]{800, 360, 260, 570, 1024}) check(h, width, 13);
 			h.clearRecent();
-			check(h, 360, 11);
+			check(h, 360, 12);
+		}
+	}
+
+	@Test
+	public void homeKeepsSourceArtworkInFullColor() {
+		for (int theme : new int[]{R.style.AppTheme_Dark, R.style.AppTheme_Light}) {
+			HomeView h = home(1, theme);
+			h.addSource(R.drawable.home_youtube, R.string.addon_name_youtube, 0xFFFF6C76, tap);
+			h.addSource(R.drawable.home_stremio, R.string.addon_name_stremio, 0xFFBE9AFF, tap);
+			check(h, 360, 7);
+			for (int id : new int[]{R.string.addon_name_youtube, R.string.addon_name_stremio}) {
+				var matches = new java.util.ArrayList<View>();
+				h.findViewsWithText(matches, h.getContext().getString(id), View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+				assertEquals(1, matches.size());
+				ImageView icon = (ImageView) ((ViewGroup) matches.get(0)).getChildAt(0);
+				assertNotNull(icon.getDrawable());
+				assertNull(icon.getColorFilter());
+				assertTrue(icon.getWidth() >= 48 && icon.getHeight() >= 48);
+			}
 		}
 	}
 
 	@Test
 	public void oddNumberOfSourcesLeavesNoEmptyLastCell() {
 		HomeView h = home(1, R.style.AppTheme_Classic);
-		h.addSource(R.drawable.youtube, R.string.addon_name_youtube, 0xFFFF6C76, tap);
-		h.addSource(R.drawable.tv, R.string.addon_name_tv, 0xFF4AE8C6, tap);
-		h.addSource(R.drawable.web, R.string.tv_garden, 0xFFFFBD66, tap);
+		h.addSource(R.drawable.home_youtube, R.string.addon_name_youtube, 0xFFFF6C76, tap);
+		h.addSource(R.drawable.home_live_tv, R.string.addon_name_tv, 0xFF4AE8C6, tap);
+		h.addSource(R.drawable.home_garden, R.string.tv_garden, 0xFFFFBD66, tap);
 		check(h, 320, 8);
 		check(h, 800, 8);
 	}
@@ -92,7 +113,8 @@ public class HomeViewTest {
 			assertTrue(child.getRight() <= width);
 			assertTrue(child.performClick());
 		}
-		if (child instanceof TextView text && text.getMaxLines() > 1) {
+		// Source and library buttons must fit. A long media title can end with an ellipsis.
+		if (child instanceof TextView text && text.getMaxLines() > 1 && ((View) text.getParent()).isClickable()) {
 			var layout = text.getLayout();
 			assertEquals(text.getText().toString(), 0, layout.getEllipsisCount(layout.getLineCount() - 1));
 		}

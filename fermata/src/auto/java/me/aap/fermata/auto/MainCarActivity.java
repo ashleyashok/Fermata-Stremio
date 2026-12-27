@@ -160,6 +160,13 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 		return null;
 	}
 
+	@Override
+	public void openPhoneMirror() {
+		// Only the Android Auto host can grant the Mirror service a display surface.
+		startCarActivity(new Intent(Intent.ACTION_MAIN, null, this, MirrorService.class)
+				.addCategory("com.google.android.gms.car.category.CATEGORY_PROJECTION"));
+	}
+
 	public boolean isCarActivity() {
 		return true;
 	}
