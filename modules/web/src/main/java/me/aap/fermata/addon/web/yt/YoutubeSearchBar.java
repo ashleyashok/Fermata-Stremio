@@ -6,6 +6,8 @@ import static androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.LEF
 import android.view.KeyEvent;
 import android.view.inputmethod.EditorInfo;
 
+import com.google.android.material.color.MaterialColors;
+
 import me.aap.fermata.addon.web.R;
 import me.aap.utils.ui.UiUtils;
 import me.aap.utils.ui.fragment.ActivityFragment;
@@ -22,7 +24,10 @@ final class YoutubeSearchBar implements ToolBarView.Mediator {
 		input.setSingleLine();
 		input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
 		input.setHint(R.string.youtube_search);
-		input.setBackgroundResource(me.aap.utils.R.color.tool_bar_edittext_bg);
+		input.setTextColor(MaterialColors.getColor(input, com.google.android.material.R.attr.colorOnPrimary));
+		input.setBackgroundResource(R.drawable.youtube_search_field);
+		int inset = (int) UiUtils.toPx(bar.getContext(), 12);
+		input.setPaddingRelative(inset, input.getPaddingTop(), inset, input.getPaddingBottom());
 		setLayoutParams(input, 0, WRAP_CONTENT).horizontalWeight = 2;
 		addView(bar, input, R.id.youtube_query, LEFT);
 

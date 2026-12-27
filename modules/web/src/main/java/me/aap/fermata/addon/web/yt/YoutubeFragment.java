@@ -88,10 +88,13 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 				}
 			}
 			YoutubeWebView.Video video = v;
-			webView.loadUrl(DEFAULT_URL);
-			restorePending = (video != null) && !DEFAULT_URL.equals(video.url());
-			if (restorePending) a.post(() -> {
-				if (restorePending && (getWebView() == webView)) webView.reopen(video);
+			// Give a queued search priority. Back can already return to Home without a history entry.
+			restorePending = true;
+			a.post(() -> {
+				if (!restorePending || (getWebView() != webView)) return;
+				restorePending = false;
+				if (video == null) webView.loadUrl(DEFAULT_URL);
+				else webView.reopen(video);
 			});
 		});
 	}
@@ -120,6 +123,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 
 	@Override
 	public void onDestroyView() {
+		restorePending = false;
 		unregisterListeners(MainActivityDelegate.get(requireContext()));
 		super.onDestroyView();
 	}

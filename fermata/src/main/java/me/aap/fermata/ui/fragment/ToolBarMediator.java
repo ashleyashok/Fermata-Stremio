@@ -45,7 +45,7 @@ import me.aap.utils.ui.view.ToolBarView;
 public class ToolBarMediator implements ToolBarView.Mediator.BackTitleFilter {
 	public static final ToolBarView.Mediator instance = new ToolBarMediator();
 
-	private ToolBarMediator() {
+	protected ToolBarMediator() {
 	}
 
 	@Override
@@ -67,6 +67,7 @@ public class ToolBarMediator implements ToolBarView.Mediator.BackTitleFilter {
 			tb.findViewById(me.aap.utils.R.id.tool_bar_back_button);
 		}
 
+		addFragmentTools(tb, f);
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataToolAddon) {
 				((FermataToolAddon) addon).contributeTool(this, tb, f);
@@ -82,6 +83,9 @@ public class ToolBarMediator implements ToolBarView.Mediator.BackTitleFilter {
 			last.setNextFocusRightId(first.getId());
 			first.setNextFocusLeftId(last.getId());
 		}
+	}
+
+	protected void addFragmentTools(ToolBarView tb, ActivityFragment f) {
 	}
 
 	@Override

@@ -13,6 +13,7 @@ import me.aap.fermata.media.lib.DefaultMediaLib;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
 import me.aap.fermata.ui.fragment.MediaLibFragment;
+import me.aap.fermata.ui.fragment.ToolBarMediator;
 import me.aap.fermata.ui.view.MediaItemMenuHandler;
 import me.aap.utils.app.App;
 import me.aap.utils.async.FutureSupplier;
@@ -20,14 +21,29 @@ import me.aap.utils.async.Promise;
 import me.aap.utils.log.Log;
 import me.aap.utils.ui.UiUtils;
 import me.aap.utils.ui.activity.ActivityDelegate;
+import me.aap.utils.ui.fragment.ActivityFragment;
 import me.aap.utils.ui.menu.OverlayMenu;
 import me.aap.utils.ui.menu.OverlayMenuItem;
 import me.aap.utils.ui.view.FloatingButton;
+import me.aap.utils.ui.view.ToolBarView;
 
 /**
  * The Stremio screen: browse add-ons/catalogs, plus a menu for search, sign-in and add-on sync.
  */
 public class StremioFragment extends MediaLibFragment {
+	private static final ToolBarMediator TOOLBAR = new ToolBarMediator() {
+		@Override
+		protected void addFragmentTools(ToolBarView bar, ActivityFragment fragment) {
+			addButton(bar, me.aap.fermata.R.drawable.search,
+					v -> ((StremioFragment) fragment).searchCatalogs(), R.id.stremio_menu_search)
+					.setContentDescription(bar.getContext().getString(R.string.stremio_search_catalogs));
+		}
+	};
+
+	@Override
+	public ToolBarView.Mediator getToolBarMediator() {
+		return TOOLBAR;
+	}
 
 	@Override
 	protected ListAdapter createAdapter(FermataServiceUiBinder b) {
@@ -99,17 +115,25 @@ public class StremioFragment extends MediaLibFragment {
 		return checked ? me.aap.utils.R.drawable.check_box : me.aap.utils.R.drawable.check_box_blank;
 	}
 
+	private void searchCatalogs() {
+		UiUtils.queryText(requireContext(), R.string.stremio_search_catalogs, me.aap.fermata.R.drawable.search)
+				.onSuccess(q -> {
+					if ((q == null) || q.trim().isEmpty() || !isResumed() || isHidden()) return;
+					// A folder filter must not silently hide matches from other catalogs.
+					ToolBarView bar = getMainActivity().getToolBar();
+					if ((bar.getMediator() == TOOLBAR) && bar.getFilter().isShown())
+						TOOLBAR.setFilterVisibility(bar, false);
+					getAdapter().setParent(SearchItem.get(getRootItem(), q.trim()));
+				});
+	}
+
 	private boolean menuItemSelected(OverlayMenuItem item) {
 		int id = item.getItemId();
 		StremioRootItem root = getRootItem();
 		Context ctx = getContext();
 
 		if (id == R.id.stremio_menu_search) {
-			UiUtils.queryText(ctx, R.string.stremio_search, me.aap.fermata.R.drawable.search)
-					.onSuccess(q -> {
-						if ((q != null) && !q.trim().isEmpty())
-							getAdapter().setParent(SearchItem.get(root, q.trim()));
-					});
+			searchCatalogs();
 		} else if (id == R.id.stremio_menu_sign_in) {
 			queryLogin().onSuccess(c -> report(root.signIn(c[0], c[1])));
 		} else if (id == R.id.stremio_menu_sign_in_key) {

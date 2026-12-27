@@ -10,13 +10,13 @@
 
         <!-- Tool/Nav bars -->
         <item name="colorPrimary">#121E29</item>
-        <item name="colorOnPrimary">#a1a5a9</item>
-        <item name="android:textColorPrimary">#a1a5a9</item>
+        <item name="colorOnPrimary">#D1E5F5</item>
+        <item name="android:textColorPrimary">#D1E5F5</item>
 
         <!-- List/Media items -->
         <item name="colorSecondary">#243447</item>
-        <item name="colorOnSecondary">#095381</item>
-        <item name="android:textColorSecondary">#bec2c8</item>
+        <item name="colorOnSecondary">#92CEFF</item>
+        <item name="android:textColorSecondary">#F1F6FB</item>
 
         <!-- Active media item -->
         <item name="alpha">0.7</item>
@@ -25,17 +25,17 @@
 
         <!-- Popup menu -->
         <item name="colorSurface">#182532</item>
-        <item name="colorOnSurface">#095381</item>
+        <item name="colorOnSurface">#92CEFF</item>
         <item name="colorPrimarySurface">#27394A</item>
-        <item name="colorOnPrimarySurface">#095381</item>
+        <item name="colorOnPrimarySurface">#92CEFF</item>
 
         <item name="colorAccent">#4B78AF</item>
         <item name="rippleColor">#83A5CF</item>
 
-        <item name="android:textColorHint">#0F0F0F</item>
+        <item name="android:textColorHint">#BDD1E3</item>
 
         <item name="colorControlNormal">#999CA1</item>
-        <item name="colorControlActivated">#095381</item>
+        <item name="colorControlActivated">#92CEFF</item>
 
     </style>
 

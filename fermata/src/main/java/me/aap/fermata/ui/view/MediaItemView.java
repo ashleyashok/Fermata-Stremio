@@ -108,7 +108,6 @@ public class MediaItemView extends ConstraintLayout
 		iconTint = getIcon().getImageTintList();
 		setLongClickable(true);
 		setOnLongClickListener(this);
-		getCheckBox().setOnCheckedChangeListener(this);
 		setBackgroundResource(R.drawable.media_item_bg);
 		setFocusable(true);
 	}
@@ -116,6 +115,7 @@ public class MediaItemView extends ConstraintLayout
 	public void applyLayout(Context ctx, boolean grid, float size) {
 		removeAllViews();
 		inflate(ctx, grid ? R.layout.media_item_grid_layout : R.layout.media_item_list_layout, this);
+		getCheckBox().setOnCheckedChangeListener(this);
 		setSize(ctx, grid, size);
 	}
 

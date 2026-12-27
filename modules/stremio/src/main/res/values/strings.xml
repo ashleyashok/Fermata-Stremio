@@ -1,4 +1,5 @@
 <resources>
+    <string name="stremio_search_catalogs">Search Stremio catalogs</string>
     <string name="stremio_search">Search</string>
     <string name="stremio_sign_in">Sign in to Stremio</string>
     <string name="stremio_sign_in_key">Sign in with auth key</string>

@@ -77,7 +77,8 @@ final class VoiceSearch {
 					for (int i = 0; i < metas.length(); i++) {
 						JSONObject mt = metas.optJSONObject(i);
 						if (mt == null) continue;
-						if (!mt.has("type")) mt.put("type", type);
+						// Catalog entries may also be in use by the browse screen.
+						if (!mt.has("type")) mt = new JSONObject(mt.toString()).put("type", type);
 						boolean typeOk = !series || "series".equals(mt.optString("type"));
 						if (typeOk && mt.optString("name").toLowerCase(Locale.ROOT).equals(t)) return mt;
 						if (typeOk && (first == null)) first = mt;

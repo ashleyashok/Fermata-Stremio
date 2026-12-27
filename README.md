@@ -52,7 +52,8 @@ The Stremio add-on lives in [`modules/stremio`](modules/stremio) and works in th
   and never stores it. Use *Sync add-ons* to pick up add-ons you change in Stremio later.
 * **Without an account.** Cinemeta is added on first launch, and *Add add-on by URL* accepts any
   `manifest.json` or `stremio://` link.
-* **Browse.** Search across catalogs, or open a series to choose a season and episode.
+* **Browse.** Tap the magnifying glass in the Stremio toolbar to search across catalogs from any folder.
+  The filter still narrows the current list. Open a series to choose a season and episode.
   Each title lists the streams offered by all add-ons that serve it.
 * **Playback.** HTTP streams play directly. Torrent streams play through a built-in BitTorrent engine
   ([libtorrent4j](https://github.com/aldenml/libtorrent4j)) that downloads the selected file in order,

@@ -14,9 +14,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -41,13 +39,8 @@ final class StremioApi {
 		t.setDaemon(true);
 		return t;
 	});
-	private static final Map<String, CacheEntry> cache =
-			new LinkedHashMap<>(64, 0.75f, true) {
-				@Override
-				protected boolean removeEldestEntry(Map.Entry<String, CacheEntry> e) {
-					return size() > CACHE_SIZE;
-				}
-			};
+	private static final RequestCache<JSONObject> cache =
+			new RequestCache<>(CACHE_SIZE, CACHE_TTL, android.os.SystemClock::elapsedRealtime);
 
 	private StremioApi() {
 	}
@@ -197,6 +190,7 @@ final class StremioApi {
 
 	static List<StreamEntry> fanOut(List<Addon> addons, String resource, String key, String type,
 																	String id, @Nullable String extra) {
+		AddonDeadline deadline = new AddonDeadline();
 		List<Future<JSONArray>> futures = new ArrayList<>(addons.size());
 		for (Addon a : addons) {
 			futures.add(pool.submit(() -> {
@@ -208,11 +202,14 @@ final class StremioApi {
 		List<StreamEntry> result = new ArrayList<>();
 		for (int i = 0; i < futures.size(); i++) {
 			try {
-				JSONArray s = futures.get(i).get(30, TimeUnit.SECONDS);
+				JSONArray s = deadline.await(futures.get(i));
 				for (int j = 0; j < s.length(); j++) {
 					JSONObject o = s.optJSONObject(j);
 					if (o != null) result.add(new StreamEntry(addons.get(i), o));
 				}
+			} catch (InterruptedException ex) {
+				Thread.currentThread().interrupt();
+				break;
 			} catch (Exception ex) {
 				Log.w(ex, "Stremio add-on failed to return ", resource, ": ", addons.get(i).getName());
 			}
@@ -257,22 +254,12 @@ final class StremioApi {
 
 	// ---- HTTP ----
 
-	private static JSONObject getJson(String url) throws IOException, JSONException {
-		synchronized (cache) {
-			CacheEntry e = cache.get(url);
-			if ((e != null) && (System.currentTimeMillis() - e.time < CACHE_TTL)) return e.json;
-		}
-		JSONObject json = new JSONObject(http(url, null));
-		synchronized (cache) {
-			cache.put(url, new CacheEntry(json));
-		}
-		return json;
+	private static JSONObject getJson(String url) throws IOException {
+		return cache.get(url, () -> new JSONObject(http(url, null)));
 	}
 
 	static void clearCache() {
-		synchronized (cache) {
-			cache.clear();
-		}
+		cache.clear();
 	}
 
 	private static String http(String url, @Nullable String postBody) throws IOException {
@@ -324,14 +311,5 @@ final class StremioApi {
 	/** Debrid/config secrets live in add-on URLs, so strip the path before showing them. */
 	static String describe(Addon a) {
 		return a.getName() + " (" + hostOf(a.transportUrl) + ')';
-	}
-
-	private static final class CacheEntry {
-		final long time = System.currentTimeMillis();
-		final JSONObject json;
-
-		CacheEntry(JSONObject json) {
-			this.json = json;
-		}
 	}
 }
