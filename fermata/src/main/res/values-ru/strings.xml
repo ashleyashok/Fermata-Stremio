@@ -358,12 +358,12 @@
     <string name="open_log">Открыть лог файл</string>
     <string name="unlock_phone_and_grant">Разблокируйте телефон и предоставьте запрошенные разрешения.</string>
     <string name="screen_capture_rejected">Запрос на трянсляцию экрана отклонен.</string>
-    <string name="accessibility_dsc">Эта служба используется Fermata Mirror для взаимодействия с экраном телефона.</string>
+    <string name="accessibility_dsc">Эта служба используется Super Fermata Mirror для взаимодействия с экраном телефона.</string>
     <string name="media_projection_action_text">Начать</string>
 
     <string name="about">О приложении</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player - это бесплатный, с открытым исходным кодом, аудио и видео плеер
+    <string name="about_html"><![CDATA[<H1 align="center">Super Fermata</H1>
+        <p>Super Fermata - это бесплатный, с открытым исходным кодом, аудио и видео плеер
         с простым и интуитивным интерфейсом.</p>
         <p><b>Автор:</b> Андрей Павленко</p>
         <p><b>Версия:</b> %1$s (%2$d)</p>
@@ -382,11 +382,11 @@
     <string name="err_no_audio_record_perm">Нет разрешения на запись аудио</string>
     <string name="nothing_to_resume">Нечего продолжать</string>
     <string name="resume_previous_app">Передавать воспроизведение предыдущему приложению</string>
-    <string name="resume_previous_app_sub">Если поступила команда воспроизведения, например от Android Auto, а продолжать нечего, запустить приложение, работавшее до Fermata. Нужен доступ к уведомлениям.</string>
-    <string name="resume_previous_app_on_leave">Передавать воспроизведение при выходе из Fermata в машине</string>
+    <string name="resume_previous_app_sub">Если поступила команда воспроизведения, например от Android Auto, а продолжать нечего, запустить приложение, работавшее до Super Fermata. Нужен доступ к уведомлениям.</string>
+    <string name="resume_previous_app_on_leave">Передавать воспроизведение при выходе из Super Fermata в машине</string>
     <string name="resume_previous_app_on_leave_sub">При закрытии автомобильного экрана без доступного контента продолжить предыдущее приложение, если оно на паузе. Требуется опция выше.</string>
     <string name="notification_access">Доступ к уведомлениям</string>
-    <string name="notification_access_sub">Позволяет управлять другими медиасеансами. Включите только главный переключатель. Fermata не читает уведомления, оставьте все их типы выключенными. Если переключатель недоступен, разрешите ограниченные настройки в сведениях о приложении (⋮) или используйте ADB.</string>
+    <string name="notification_access_sub">Позволяет управлять другими медиасеансами. Включите только главный переключатель. Super Fermata не читает уведомления, оставьте все их типы выключенными. Если переключатель недоступен, разрешите ограниченные настройки в сведениях о приложении (⋮) или используйте ADB.</string>
     <string name="restart">Перезапустить</string>
     <string name="action_prev_folder">Воспроизвести предыдущую папку</string>
     <string name="action_next_folder">Воспроизвести следующую папку</string>

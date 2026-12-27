@@ -1,3 +1,12 @@
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/fermata_l" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="68" android:viewportHeight="68">
+    <group android:translateX="-20" android:translateY="-20">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M24,63 A30,30 0,0 1 74,40.64 L67.33,48.09 A20,20 0,0 0 34,63 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M77.38,44.2 A30,30 0,0 1 84,63 H74 A20,20 0,0 0 69.59,50.47 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M46,55 Q46,51 49.6,53 L65.2,62 Q68.7,64 65.2,66 L49.6,75 Q46,77 46,73 Z" />
+    </group>
+</vector>

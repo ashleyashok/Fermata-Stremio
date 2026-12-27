@@ -22,6 +22,13 @@
         <item name="cornerRadius">5dp</item>
     </style>
 
+    <!-- MainActivity applies the user's chosen theme before creating its content. -->
+    <style name="AppTheme.Dark.Launch">
+        <item name="android:windowBackground">@drawable/super_splash</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/super_navy</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/super_mark</item>
+    </style>
+
     <style name="AppTheme.MediaItemStyle">
         <item name="iconColor">?attr/colorOnSecondary</item>
         <item name="hintColor">@android:color/holo_green_light</item>

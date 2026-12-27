@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name_mobile_release" translatable="false">Fermata</string>
-    <string name="app_name_auto_release" translatable="false">Fermata Auto</string>
-    <string name="app_name_mobile_debug" translatable="false">Debug Fermata</string>
-    <string name="app_name_auto_debug" translatable="false">Debug Fermata Auto</string>
-    <string name="mirror_service_name_release" translatable="false">Fermata Mirror</string>
-    <string name="mirror_service_name_debug" translatable="false">Debug Fermata Mirror</string>
-    <string name="mirror_fs_service_name_release" translatable="false">FS Fermata Mirror</string>
-    <string name="mirror_fs_service_name_debug" translatable="false">Debug FS Fermata Mirror</string>
+    <string name="app_name_mobile_release" translatable="false">Super Fermata</string>
+    <string name="app_name_auto_release" translatable="false">@string/app_name_mobile_release</string>
+    <string name="app_name_mobile_debug" translatable="false">Debug Super Fermata</string>
+    <string name="app_name_auto_debug" translatable="false">Debug Super Fermata</string>
+    <string name="mirror_service_name_release" translatable="false">Super Fermata Mirror</string>
+    <string name="mirror_service_name_debug" translatable="false">Debug Super Fermata Mirror</string>
+    <string name="mirror_fs_service_name_release" translatable="false">FS Super Fermata Mirror</string>
+    <string name="mirror_fs_service_name_debug" translatable="false">Debug FS Super Fermata Mirror</string>
     <string name="media_service_name_mobile_release" translatable="false">@string/app_name_mobile_release</string>
-    <string name="media_service_name_auto_release" translatable="false">Fermata Media Service</string>
+    <string name="media_service_name_auto_release" translatable="false">@string/app_name_auto_release</string>
     <string name="media_service_name_mobile_debug" translatable="false">@string/app_name_mobile_debug</string>
-    <string name="media_service_name_auto_debug" translatable="false">Debug Fermata Media Service</string>
+    <string name="media_service_name_auto_debug" translatable="false">Debug Super Fermata</string>
     <string name="engine_mp_name" translatable="false">MediaPlayer</string>
     <string name="engine_exo_name" translatable="false">ExoPlayer</string>
     <string name="engine_vlc_name" translatable="false">VLC</string>
@@ -106,11 +106,11 @@
     <string name="play_next_on_completion">Play next on completion</string>
     <string name="nothing_to_resume">Nothing to resume</string>
     <string name="resume_previous_app">Handoff to the previous media app</string>
-    <string name="resume_previous_app_sub">When asked to play with nothing to resume (e.g. by Android Auto\'s \"Start music automatically\" after watching a video), play the app that was playing before Fermata. Needs notification access</string>
-    <string name="resume_previous_app_on_leave">Handoff when leaving Fermata in the car</string>
-    <string name="resume_previous_app_on_leave_sub">When Fermata\'s car screen is closed with nothing left to play (e.g. after watching a video), resume the app Fermata took over from, unless it\'s already playing. Needs Handoff above</string>
+    <string name="resume_previous_app_sub">When asked to play with nothing to resume (e.g. by Android Auto\'s \"Start music automatically\" after watching a video), play the app that was playing before Super Fermata. Needs notification access</string>
+    <string name="resume_previous_app_on_leave">Handoff when leaving Super Fermata in the car</string>
+    <string name="resume_previous_app_on_leave_sub">When Super Fermata\'s car screen is closed with nothing left to play (e.g. after watching a video), resume the app Super Fermata took over from, unless it\'s already playing. Needs Handoff above</string>
     <string name="notification_access">Notification access</string>
-    <string name="notification_access_sub">Lets Handoff see and control other apps\' media sessions. Only the main switch is needed: Fermata reads no notifications, so leave every notification type off (they should be greyed out). If the switch itself is greyed out, allow restricted settings in Fermata\'s App info (⋮ menu), or grant it over adb</string>
+    <string name="notification_access_sub">Lets Handoff see and control other apps\' media sessions. Only the main switch is needed: Super Fermata reads no notifications, so leave every notification type off (they should be greyed out). If the switch itself is greyed out, allow restricted settings in Super Fermata\'s App info (⋮ menu), or grant it over adb</string>
 
     <string name="rw_ff_click">RW/FF - click</string>
     <string name="rw_ff_long_click">RW/FF - long click</string>
@@ -377,14 +377,14 @@
     <string name="open_log">Open log file</string>
     <string name="unlock_phone_and_grant">Unlock the phone and grant the requested permissions.</string>
     <string name="screen_capture_rejected">Screen capture request rejected.</string>
-    <string name="accessibility_dsc">The accessibility service is used by Fermata Mirror to simulate touch screen events.</string>
+    <string name="accessibility_dsc">The accessibility service is used by Super Fermata Mirror to simulate touch screen events.</string>
     <string name="media_projection_action_text">Start now</string>
 
     <string name="about">About</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player is a free, open source audio and video player with a simple and
-        intuitive interface.</p>
-        <p><b>Author:</b> Andrey Pavlenko</p>
+    <string name="about_html"><![CDATA[<H1 align="center">Super Fermata</H1>
+        <p>Your media. Your drive. One app.</p>
+        <p>Super Fermata combines local media, YouTube and Stremio. Based on the open-source Fermata player by Andrey Pavlenko and contributors.</p>
+        <p>Maintained by Ashley Peedikaparambil</p>
         <p><b>Version:</b> %1$s (%2$d)</p>
         <p><b>Home page:</b> <a href="%3$s">%3$s</a></p>
         ]]></string>
@@ -398,6 +398,6 @@
     <string name="err_failed_open_url">Failed to open URL: %1$s</string>
     <string name="err_failed_install_module">Failed to install module: %1$s</string>
     <string name="err_failed_to_download">Failed to download %1$s</string>
-    <string name="err_no_audio_record_perm">Allow microphone access for Fermata in the phone’s app settings, then try again.</string>
+    <string name="err_no_audio_record_perm">Allow microphone access for Super Fermata in the phone’s app settings, then try again.</string>
     <string name="err_failed_start_service">Failed to start service: %s</string>
 </resources>

@@ -33,7 +33,7 @@ import me.aap.utils.log.Log;
  */
 final class StremioApi {
 	private static final String API = "https://api.strem.io/api/";
-	static final String UA = "Fermata-Stremio/1.0";
+	static final String UA = "Super-Fermata/1.0";
 	private static final long CACHE_TTL = TimeUnit.MINUTES.toMillis(15);
 	private static final int CACHE_SIZE = 256;
 	private static final ExecutorService pool = Executors.newCachedThreadPool(r -> {

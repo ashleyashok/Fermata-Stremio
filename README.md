@@ -1,160 +1,114 @@
-## Fermata Stremio: your Stremio library on the Android Auto screen
-[![Download the latest APK](https://img.shields.io/github/v/release/ashleyashok/Fermata-Stremio?label=Download%20APK&logo=github&style=for-the-badge)](https://github.com/ashleyashok/Fermata-Stremio/releases/latest)
+![Super Fermata — Your media. Your drive. One app.](docs/super-fermata.svg)
 
-**Stremio compatible.** This fork of [Fermata Auto](https://github.com/AndreyPavlenko/Fermata) adds a built-in
-[Stremio add-on](#stremio-add-on): sign in with your Stremio account and the add-ons you already use come with you,
-on your phone and on your car's Android Auto screen. The official Stremio app doesn't run on Android Auto.
+[![Download the latest ARM64 APK](https://img.shields.io/github/v/release/ashleyashok/super-fermata?label=Download%20APK&style=for-the-badge&color=43e8c7&labelColor=0b1628)](https://github.com/ashleyashok/super-fermata/releases/latest)
+[![GPL v3](https://img.shields.io/badge/License-GPLv3-0b1628?style=for-the-badge)](LICENSE)
 
-* **Your existing Stremio setup:** sign in once and your account's add-on collection syncs, including
-  community and debrid add-ons, so catalogs and streams match what you see in Stremio.
-* **Torrent streaming built in:** torrent streams play through an embedded BitTorrent engine with seeking,
-  with no separate Stremio server or companion app needed.
-* **Made for the car screen:** browse catalogs, search, pick a season and episode, and play, all from
-  Fermata's Android Auto interface. A Stop button sits next to Play/Pause, and Stremio videos never start
-  playing by themselves when the car starts.
-* **Continue watching, synced:** your Stremio account's in-progress titles appear at the top, and your
-  position syncs back so the Stremio TV and web apps resume where you left off.
-* **Subtitles from your add-ons:** subtitles from OpenSubtitles and other subtitle add-ons appear in the
-  player's subtitle menu.
-* **Voice:** *"Hey Google, play Severance on Fermata"* resumes the episode you were on.
-* **Downloads for trips:** download a stream at home over Wi-Fi and watch it later without a connection.
+**Super Fermata** brings YouTube, Stremio, local media and IPTV together on Android, Android TV and Android Auto.
+It’s an independent fork of [Fermata](https://github.com/AndreyPavlenko/Fermata) by Andrey Pavlenko and contributors.
 
-> **Safety:** only watch video while parked. Keep your eyes on the road while driving.
+## Install or upgrade
 
-Releases from this fork use the package ID `me.aap.fermata.auto.stremio`, so they install next to the official
-Fermata Auto instead of replacing it. For the official app, see the
-[upstream releases](https://github.com/AndreyPavlenko/Fermata/releases/latest).
+1. Download the APK whose name ends in `-arm64.apk` from the [latest release](https://github.com/ashleyashok/super-fermata/releases/latest) on your Android phone.
+2. Open the APK and choose **Install** or **Update**. If you already use **Fermata Stremio**, install over it to keep your settings, downloads and sign-in. The package remains `me.aap.fermata.auto.stremio` and can coexist with upstream Fermata.
+3. Open **Super Fermata** on your phone. Grant microphone access if you use voice search. For Stremio, open its menu and choose **Sign in to Stremio**.
+
+> Type and watch video only while parked. Android Auto controls keyboard availability and dashboard layout. Device and car compatibility varies.
+
+## What you can do
+
+| Source | Features |
+| --- | --- |
+| [YouTube](#youtube-search-and-google-maps) | Search by keyboard or voice, return to a paused video, and see the active title and artwork beside Maps. |
+| [Stremio](#stremio-add-on) | Sync your add-ons, continue an episode, choose subtitles, stream HTTP or torrents, and download for offline use. |
+| Local library | Organize folders, favorites, playlists and CUE sheets. Save bookmarks and playback positions for each folder. |
+| TV and radio | Open IPTV playlists, XMLTV program guides and catch-up streams. Pin favorites and playlists on Android TV. |
+| Playback | Choose MediaPlayer, ExoPlayer or VLC. Adjust speed, equalizer, bass and volume boost, or switch audio and subtitle tracks with VLC. |
 
 ## YouTube search and Google Maps
 
-* **Type on the car screen.** While parked, open YouTube in Fermata. If a video fills the screen,
+* **Type on the car screen.** While parked, open YouTube in Super Fermata. If a video fills the screen,
   press Back once. Tap **Search YouTube** in the top bar, type a query and press the keyboard’s
   search key or the magnifying glass. The field uses Android Auto’s keyboard. The car can restrict
   typing while moving, including for passengers.
-* **Speak a search.** Grant Fermata microphone permission on the phone before your trip. Tap the
+* **Speak a search.** Grant Super Fermata microphone permission on the phone before your trip. Tap the
   microphone beside the search field and say just the search terms. The menu also has **Voice search**.
-  The car’s own assistant is separate. If it passes a request like “Play YouTube live jazz on Fermata”
-  to Fermata, the app searches YouTube for “live jazz”. If YouTube is closed, the most recent request
-  waits in memory until you open it. A search shows results without starting a video.
-* **Optional passenger input.** With Fermata’s YouTube screen open in the car, a passenger using the
-  connected phone can open YouTube in the same Fermata app and choose **Search YouTube on car screen**
+  When the car’s assistant forwards “Play YouTube live jazz on Super Fermata”, the app searches
+  YouTube for “live jazz”. If YouTube is closed, the app holds the latest request in memory
+  until you open it. A search shows results without starting a video.
+* **Optional passenger input.** With Super Fermata’s YouTube screen open in the car, a passenger using the
+  connected phone can open YouTube in the same Super Fermata app and choose **Search YouTube on car screen**
   from the menu. This option appears only while the car’s YouTube screen is active.
 * **Maps and media.** Start your selection while parked, open Google Maps, then tap the
   [Android Auto dashboard](https://support.google.com/androidauto/answer/6348063?hl=en).
-  Android Auto chooses which media session to show. Fermata supplies the title, channel and thumbnail
+  Android Auto chooses which media session to show. Super Fermata supplies the title, channel and thumbnail
   when available. The dashboard media card shows playback controls. It can’t display live YouTube video.
   If playback pauses when you switch away, check **Pause when leaving the screen** in the YouTube add-on settings.
-
-## About Fermata
-Fermata Media Player is a free, open source audio, video and TV player with a simple and intuitive interface. It is focused on playing media files organized in folders and playlists.
-
-Supported features:
-
-* Play media files organized in folders
-* IPTV addon with support for XMLTV EPG and Catchup
-* Stremio addon: sign in to your Stremio account, browse your add-ons, play HTTP or torrent streams, continue
-  watching with synced progress, add-on subtitles, voice search and offline downloads (this fork)
-* Remembers the last played track and position for each folder
-* Support for favorites and playlists
-* Support for CUE and M3U playlists
-* Support for bookmarks
-* Audio effects: Equalizer, Bass/Volume Boost and Virtualizer
-* Configure audio effects for individual tracks and folders
-* Configure playback speed for individual tracks and folders
-* Customizable titles and subtitles
-* Support for Android Auto
-* Support for Android TV
-* Show favorites and playlists on Android TV home screen
-* Pluggable media engines: MediaPlayer, ExoPlayer and VLC
-* Video player with support for subtitles and audio streams (VLC Engine only)
 
 ## Stremio add-on
 The Stremio add-on lives in [`modules/stremio`](modules/stremio) and works in the app and in Android Auto.
 
-* **Sign in:** open the Stremio section, tap the floating button and choose *Sign in to Stremio* (email and
-  password) or *Sign in with auth key*. Your account's add-on collection is synced; the password is sent to
-  Stremio once and never stored. Use *Sync add-ons* to pick up add-ons you change in Stremio later.
-* **Without an account:** Cinemeta is added on first launch, and *Add add-on by URL* accepts any
+* **Sign in.** Open the Stremio section, tap the floating button and choose *Sign in to Stremio* (email and
+  password) or *Sign in with auth key*. The app syncs your add-ons. It sends your password to Stremio once
+  and never stores it. Use *Sync add-ons* to pick up add-ons you change in Stremio later.
+* **Without an account.** Cinemeta is added on first launch, and *Add add-on by URL* accepts any
   `manifest.json` or `stremio://` link.
-* **Browse:** catalogs from every add-on, search across add-ons, and seasons and episodes for series.
+* **Browse.** Search across catalogs, or open a series to choose a season and episode.
   Each title lists the streams offered by all add-ons that serve it.
-* **Playback:** HTTP streams play directly. Torrent streams play through a built-in BitTorrent engine
+* **Playback.** HTTP streams play directly. Torrent streams play through a built-in BitTorrent engine
   ([libtorrent4j](https://github.com/aldenml/libtorrent4j)) that downloads the selected file in order,
   ahead of the playback position, so seeking works.
-* **Stop and autoplay:** the play bar has a ⏹ Stop button next to Play/Pause, on the phone and on the car
+* **Stop and autoplay.** The play bar has a ⏹ Stop button next to Play/Pause, on the phone and on the car
   screen. Switching the car off stops a Stremio video instead of pausing it, and Android Auto's automatic
   *play* when the car starts is ignored for Stremio, so nothing plays until you pick a title. Your position
   is still saved, and music and other media resume as usual.
-* **Continue watching:** when you're signed in, a *Continue watching* folder at the top lists your Stremio
+* **Continue watching.** When you're signed in, a *Continue watching* folder at the top lists your Stremio
   account's in-progress titles, newest first, with the time left. Your position is saved per episode rather
   than per stream, so switching to another stream of the same episode resumes at the same spot. Progress is
   synced to your Stremio account when you pause or stop, and a newer position from another Stremio app wins.
-* **Subtitles:** subtitles from your account's subtitle add-ons (for example OpenSubtitles v3) are listed in the
+* **Subtitles.** Subtitles from your account's subtitle add-ons (for example OpenSubtitles v3) are listed in the
   player's subtitle menu, labelled with their language and add-on. Your device language and English are listed
-  first. They stay off until you pick one; turn on *Turn on subtitles automatically* in the Stremio menu to
-  select one in your language automatically.
-* **Voice search:** say *"Hey Google, play &lt;title&gt; on Fermata"* to resume the episode you were watching, or add
+  first. Subtitles stay off until you pick one. To start with subtitles in your language, enable
+  *Turn on subtitles automatically* in the Stremio menu.
+* **Voice search.** Say *"Hey Google, play &lt;title&gt; on Super Fermata"* to resume the episode you were watching, or add
   *"season 2 episode 3"* for a specific episode. Titles in your library are matched first, then the add-ons'
   search. HTTP and debrid streams are preferred over torrents because they start faster.
-* **Downloads:** long-press a stream and choose *Download for offline*. HTTP and torrent streams can both be
+* **Downloads.** Long-press a stream and choose *Download for offline*. HTTP and torrent streams can both be
   downloaded. Progress shows in a notification and in the *Downloads* folder, where you can play, cancel,
   retry or delete. Downloads wait for Wi-Fi by default (*Download over Wi-Fi only* in the Stremio menu), keep
   running with the screen off, and resume after an interruption or app restart. Files are kept in the app's
   storage and are removed if you uninstall the app.
 
-Known limitations:
+### Playback limits
+
 * The first torrent can take a while to start while peers are found. If playback gives up, press play again.
 * One torrent streams at a time. Its data is kept in the app cache until another torrent starts or the app
   restarts, and it keeps downloading and uploading after you stop watching until then.
 * Finishing an episode doesn't mark it as watched in the Stremio app's episode list.
 * Downloading a torrent that is currently streaming stops the stream.
-* Voice search depends on Google Assistant passing the request to Fermata, which varies by device and car.
-* After a Stremio video is stopped, the steering-wheel play button doesn't restart it; pick it from the screen.
+* Voice search depends on Google Assistant passing the request to Super Fermata, which varies by device and car.
+* After a Stremio video is stopped, the steering-wheel play button doesn't restart it. Pick it from the screen.
 
-## Building the project
-* Download and install the latest Android SDK or Android Studio from https://developer.android.com/studio/
-* Set the environment variable ANDROID_SDK_ROOT pointing to the SDK directory
-```bash
-export ANDROID_SDK_ROOT=<path to android SDK>
-```
+## Build from source
 
-### Clone the repository
 ```bash
-git clone --recurse-submodules https://github.com/AndreyPavlenko/Fermata.git
-cd Fermata
+git clone https://github.com/ashleyashok/super-fermata.git
+cd super-fermata
 ```
 
-### Build AAB
+Use JDK 17 and the Android SDK versions in [the version catalog](gradle/libs.versions.toml).
+The Whisper native build uses Linux NDK tools. With Android SDK and CMake configured on Linux, run
+
 ```bash
-./gradlew bundleAutoRelease -PAPP_ID_SFX=.type.your.pkg.sfx.here
-find $PWD -name *.aab
+NO_GS=true ./gradlew -PABI=arm64-v8a -PAPP_ID_SFX=.stremio fermata:packageAutoReleaseUniversalApk
 ```
 
-### Build APK
-```bash
-./gradlew bundleAutoRelease -PAPP_ID_SFX=.type.your.pkg.sfx.here
-find $PWD -name *.apk
-```
+For a personal build alongside the published app, replace `.stremio` with your own package suffix.
+An APK signed with a different key cannot update the published build.
 
-### Building in docker
-```bash
-docker run -ti --name Fermata andreypavlenko/fermata
-```
-Enter the requested key alias and password, when prompted.
-Build the required package using the above commands.
-To copy the built package to the host machine, open a new terminal and run:
-```bash
-docker cp Fermata:/home/mobiledevops/Fermata/fermata/build/outputs/bundle/autoRelease/ .
-```
+### Docker build
 
-### Building this fork in docker
-```bash
-git clone https://github.com/ashleyashok/Fermata-Stremio.git
-cd Fermata-Stremio
-```
-This builds the arm64 APK from your local checkout with the image from [`docker/Dockerfile`](docker/Dockerfile),
-without the interactive entrypoint. A key store is created at `res/fermata.jks` on the first build; keep it,
-because updates must be signed with the same key. The image is x86_64 only, so it runs under emulation on
+The first build creates a keystore at `res/fermata.jks`. Keep that file and `local.properties` private.
+Use the same key for future updates to your own builds. The image is x86_64 only, so it runs under emulation on
 Apple Silicon. The `PATH` change makes `ninja` available to the whisper module's native build.
 ```bash
 docker run --rm --platform linux/amd64 --entrypoint /bin/bash -e NO_GS=true \
@@ -164,12 +118,11 @@ docker run --rm --platform linux/amd64 --entrypoint /bin/bash -e NO_GS=true \
 ```
 The APK is written to `fermata/build/outputs/apk_from_bundle/autoRelease/`.
 
-## License
-Fermata is licensed under the [GNU General Public License v3.0](LICENSE), and so is this fork.
+## Credits and license
 
-Copyright © Andrey Pavlenko and Fermata contributors.
+Super Fermata is distributed under the [GNU General Public License v3.0](LICENSE).
 
-Copyright © 2026 Ashley Peedikaparambil, for the Stremio add-on in [`modules/stremio`](modules/stremio) and the
-related changes in the `fermata` module, released under the same license.
+* Original Fermata player © Andrey Pavlenko and [contributors](https://github.com/AndreyPavlenko/Fermata/graphs/contributors).
+* Super Fermata © 2026 Ashley Peedikaparambil, including the [Stremio add-on](modules/stremio) and related player changes.
 
-Fermata Stremio is not affiliated with or endorsed by Stremio.
+Super Fermata is an independent project and is not affiliated with or endorsed by Stremio, YouTube or Google.
